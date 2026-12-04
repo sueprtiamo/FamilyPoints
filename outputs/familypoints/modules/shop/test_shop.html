@@ -1,0 +1,82 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Local FamilyPoints shop fixture</title>
+<iframe src="/home"></iframe><iframe src="/home"></iframe>
+<script>
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+function check(pass, detail) { if (!pass) throw Error(detail); }
+async function until(predicate, detail) {
+  for (let i = 0; i < 200; i++) {
+    if (predicate()) return;
+    await sleep(40);
+  }
+  throw Error(detail);
+}
+const el = (frame, selector) => frame.contentDocument.querySelector(selector);
+const click = (frame, selector) => el(frame, selector).click();
+const text = (frame, selector = '#db') => el(frame, selector).textContent;
+const state = () => fetch('/api/state').then(r => r.json());
+const child = (frame, i) => click(frame, '[data-shop-child="' + i + '"]');
+const choose = frame => click(frame, '[data-shop-gift="0"]');
+const ready = frame => until(() => el(frame, 'main') && !el(frame, 'main').inert, 'homepage not ready');
+
+async function run() {
+  const [a, b] = document.querySelectorAll('iframe');
+  await Promise.all([ready(a), ready(b)]);
+  for (const frame of [a, b]) {
+    click(frame, '#bShop');
+    check(el(frame, '[data-shop-gift]').disabled, 'must select a child');
+    child(frame, 1);
+    check(text(frame).includes('还差 9 分') && el(frame, '[data-shop-gift]').disabled, 'pending points cannot pay');
+    child(frame, 0);
+    choose(frame);
+    check(text(frame).includes('贴纸<一张>') && text(frame).includes('从 12 分变为 2 分'), 'confirm gift and price');
+    click(frame, '[data-shop-back]');
+    choose(frame);
+  }
+  check((await state()).version === 1, 'browsing or cancelling wrote state');
+  click(a, '#dok');
+  click(a, '#dok');
+  click(b, '#dok');
+  await until(() => [a, b].every(frame => ['兑换成功', '请核对兑换记录'].includes(text(frame, '#dt'))), 'race did not finish');
+  const winner = [a, b].find(frame => text(frame, '#dt') === '兑换成功');
+  const loser = [a, b].find(frame => text(frame).includes('本次未扣分'));
+  check(winner && loser, 'two concurrent orders must produce exactly one success and one conflict');
+  click(winner, '[data-shop-back]');
+  check(text(winner).includes('还差 8 分') && text(winner).includes('-10 分'), 'balance and receipt after payment');
+  const data = await state();
+  check(data.version === 2, 'double confirmation or race created an extra charge');
+  data.state.cost = 2;
+  data.state.prizes = ['新名字'];
+  const edited = await fetch('/api/state', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+  check(edited.ok, 'fixture price change failed');
+  const oldPage = loser.contentDocument;
+  click(loser, '[data-shop-reload]');
+  await until(() => loser.contentDocument !== oldPage, 'conflict reload failed');
+  await ready(loser);
+  click(loser, '#bShop');
+  child(loser, 0);
+  check(text(loser).includes('新名字') && text(loser).includes('贴纸<一张>') && text(loser).includes('-10 分'), 'old receipt changed after rename');
+  choose(loser);
+  check(text(loser).includes('从 2 分变为 0 分'), 'exact balance checkout');
+  const browser = loser.contentWindow;
+  const originalFetch = browser.fetch.bind(browser);
+  browser.fetch = async (path, args) => {
+    const response = await originalFetch(path, args);
+    if (path === '/api/state' && args?.method === 'POST' && response.ok) throw TypeError('simulated lost response');
+    return response;
+  };
+  click(loser, '#dok');
+  await until(() => text(loser).includes('刷新核对领取记录'), 'lost response must require reconciliation');
+  check(!el(loser, '[data-shop-gift]'), 'uncertain checkout should not offer a retry');
+  const uncertainPage = loser.contentDocument;
+  click(loser, '[data-shop-reload]');
+  await until(() => loser.contentDocument !== uncertainPage, 'lost-response reload failed');
+  await ready(loser);
+  click(loser, '#bShop');
+  child(loser, 0);
+  check(text(loser).includes('余额 0 分') && text(loser).includes('-2 分') && text(loser).includes('-10 分'), 'durable receipt after lost acknowledgement');
+}
+window.addEventListener('load', () => run().then(() => 'ok', error => String(error.stack || error)).then(result =>
+  fetch('/report', {method: 'POST', body: JSON.stringify(result)})));
+</script>

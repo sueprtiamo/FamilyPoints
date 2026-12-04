@@ -1,0 +1,11 @@
+.fp-parent-row > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.fp-parent-row small { display: block; color: var(--page-muted); }
+.fp-parent-actions { display: inline-flex; gap: 6px; flex-shrink: 0; }
+.fp-parent-editor { display: grid; gap: 12px; }
+.fp-parent-editor label { display: grid; gap: 4px; }
+.fp-parent-editor input, .fp-parent-editor select { min-width: 0; width: 100%; box-sizing: border-box; }
+.fp-parent-editor p { margin: 0; }
+.fp-parent-editor [role="alert"]:empty { display: none; }
+.fp-parent-editor button { justify-self: start; }
+.fp-parent-add { flex-wrap: wrap; }
+#dlg .fp-parent-actions button, #dlg .fp-parent-add button, #dlg .fp-parent-editor button { min-height: 44px; }

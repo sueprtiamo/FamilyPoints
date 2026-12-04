@@ -1,0 +1,23 @@
+.fp-bonus-choices, .fp-bonus-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.fp-bonus-heading { justify-content: space-between; }
+#dlg .fp-bonus-choices button, #dlg .fp-bonus-heading button, #dlg .fp-bonus-card button {
+  min-height: 44px;
+}
+.fp-bonus-note { margin: 8px 0 12px; }
+.fp-bonus-list { margin: 0; padding: 0; list-style: none; }
+.fp-bonus-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--page-muted);
+}
+.fp-bonus-picture { font-size: 1.25rem; }
+.fp-bonus-card strong, .fp-bonus-card small { display: block; }
+.fp-bonus-card small { margin-top: 2px; color: var(--page-muted); }
