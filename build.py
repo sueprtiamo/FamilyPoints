@@ -5,6 +5,7 @@ from modules.layout.integrate import apply as add_layout
 from modules.parent.integrate import apply as add_parent
 from modules.rank.integrate import apply as add_rank
 from modules.shop.integrate import apply as add_shop
+from modules.dashboard.integrate import apply as add_dashboard
 src = Path(__file__).with_name('source.html')
 s=src.read_text(encoding='utf-8')
 s=s.replace('<title>聖塔莫妮卡碼頭的夕陽摩天輪</title>','<title>FamilyPoints</title>')
@@ -124,6 +125,6 @@ s = s.replace("$('mt').textContent=y+'年'+(m+1)+'月';", "$('mt').textContent=(
 s = s.replace('id="prev" type="button"', 'id="prev" type="button" aria-label="上个月"')
 s = s.replace('id="next" type="button"', 'id="next" type="button" aria-label="下个月"')
 s = s.replace('</style>', '.shop-gifts{margin:0;padding:0;list-style:none}\n</style>', 1)
-for integrate in (add_calendar, add_bonus, add_shop, add_rank, add_parent, add_layout):
+for integrate in (add_calendar, add_bonus, add_shop, add_rank, add_parent, add_layout, add_dashboard):
     s = integrate(s)
 Path(__file__).with_name('index.html').write_text(s,encoding='utf-8')

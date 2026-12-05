@@ -1,0 +1,28 @@
+<main class="wrap dashboard" inert>
+  <p id="syncStatus" role="status">正在连接家庭数据…</p>
+  <div class="planner">
+    <section class="planner-calendar" aria-label="月历与积分">
+      <header class="month-heading">
+        <h1 id="mt"></h1>
+        <div class="month-controls">
+          <button id="prev" type="button" aria-label="上个月">‹</button>
+          <button id="goToday" type="button">今天</button>
+          <button id="next" type="button" aria-label="下个月">›</button>
+        </div>
+      </header>
+      <div class="month-grid" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+      <div class="month-grid" id="cards" aria-label="选择日期"></div>
+      <div id="familyNames" class="point-cards"><div id="childSummary0"></div><div id="childSummary1"></div></div>
+    </section>
+    <section class="planner-tasks" aria-labelledby="selectedDate">
+      <h2 id="selectedDate"></h2>
+      <div id="dailyTasks" class="task-columns"></div>
+    </section>
+  </div>
+  <nav class="actions" aria-label="功能入口">
+    <button type="button" id="bRank">本月排行</button>
+    <button type="button" id="bShop">兑换商店</button>
+    <button type="button" id="bBonus">额外积分</button>
+    <button type="button" id="bParent">家长控制</button>
+  </nav>
+</main>

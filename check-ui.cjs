@@ -15,14 +15,14 @@ vm.runInNewContext(scripts[0],context);
 setTimeout(async ()=>{
   assert(el('childSummary0').innerHTML.includes('甲'));
   assert(el('childSummary1').innerHTML.includes('乙'));
-  assert.match(html,/id="childSummary0"[^\n]*id="mt"[^\n]*id="childSummary1"/);
+  assert.doesNotMatch(html,/id="(?:scene|wheelRot|btnWheel)"/);
   assert(!html.includes('<h1 class="brand"'));
   assert(!el('cards').innerHTML.includes('每天左半'));
   assert.equal(el('main').inert,false);
   assert.equal(el('mt').textContent,'12月');
-  assert.equal((el('cards').innerHTML.match(/class="day\b/g)||[]).length,31);
-  assert.match(el('cards').innerHTML,/data-d="2026-12-01"/);
-  assert.match(el('cards').innerHTML,/data-d="2026-12-31"/);
+  assert.equal((el('cards').innerHTML.match(/data-day="/g)||[]).length,31);
+  assert.match(el('cards').innerHTML,/data-day="2026-12-01"/);
+  assert.match(el('cards').innerHTML,/data-day="2026-12-31"/);
   el('next').onclick();
   assert.equal(el('mt').textContent,'1月');
   assert.doesNotMatch(el('cards').innerHTML,/2026-12-28/);
@@ -52,7 +52,7 @@ setTimeout(async ()=>{
   assert.match(el('db').innerHTML,/data-nm="1"/);
   click({a:'avatar-frame',i:'1',frame:'sun'});
   assert.match(el('db').innerHTML,/class="m frame-sun"/);
-  assert.match(el('cards').innerHTML,/class="m frame-sun"/);
+  assert.match(el('childSummary1').innerHTML,/class="m frame-sun"/);
   assert.equal(saved.kids[1].avatarFrame,'sun');
   assert.equal(saved.kids[0].avatarFrame,undefined);
   click({a:'parent-section',section:'gifts'});

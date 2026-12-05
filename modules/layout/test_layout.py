@@ -30,27 +30,6 @@ def confirm_close_access(page):
     }""")
 
 
-def swipe_calendar(context, page, strip):
-    strip.scroll_into_view_if_needed()
-    strip.evaluate("s => s.scrollLeft = 0")
-    bounds = strip.bounding_box()
-    start = bounds["x"] + bounds["width"] * 0.85
-    y = bounds["y"] + bounds["height"] / 2
-    session = context.new_cdp_session(page)
-    try:
-        for step in range(7):
-            x = start - bounds["width"] * 0.1 * step
-            session.send("Input.dispatchTouchEvent", {
-                "type": "touchMove" if step else "touchStart",
-                "touchPoints": [{"x": x, "y": y}],
-            })
-        session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
-        page.wait_for_function("document.querySelector('#strip').scrollLeft > 40")
-        assert not page.locator("#dlg").is_visible()
-    finally:
-        session.detach()
-
-
 def check_layout(browser, html, width, height, touch):
     context = browser.new_context(
         viewport={"width": width, "height": height}, is_mobile=touch, has_touch=touch,
@@ -69,19 +48,15 @@ def check_layout(browser, html, width, height, touch):
     try:
         page = context.new_page()
         page.goto(ORIGIN + "/")
-        strip = page.locator("#strip")
-        strip.wait_for()
+        days = page.locator("#cards button")
+        days.first.wait_for()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         year, month = page.evaluate("[new Date().getFullYear(), new Date().getMonth()+1]")
-        assert strip.locator(".day").count() == calendar.monthrange(year, month)[1]
+        assert days.count() == calendar.monthrange(year, month)[1]
+        assert page.locator("#scene, #wheelRot").count() == 0
+        assert page.locator("#cards [aria-pressed=true]").count() == 1
         if touch:
-            swipe_calendar(context, page, strip)
-        strip.evaluate("s => s.scrollLeft = s.scrollWidth")
-        assert strip.evaluate("s => Math.abs(s.scrollWidth - s.clientWidth - s.scrollLeft) <= 2")
-        assert page.locator("#scene #wheelRot").count() == 1
-        page.locator(".scn summary").click()
-        if touch:
-            for selector in ["#next", "#prev", "#btnWheel", "#bShop"]:
+            for selector in ["#next", "#prev", "#goToday", "#bShop"]:
                 bounds = page.locator(selector).bounding_box()
                 assert bounds["width"] >= 44 and bounds["height"] >= 44, selector
         original = page.locator("#mt").inner_text()
