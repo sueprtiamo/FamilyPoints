@@ -254,6 +254,61 @@ body.kbd #scene [tabindex]:focus{outline:2px solid var(--ui-accent);outline-offs
 #dlg .parent-buttons button[aria-pressed="true"]{background:var(--ink);color:var(--cream)}
 .shop-gifts{margin:0;padding:0;list-style:none}
 </style>
+<style id="familypoints-tokens">
+/* Posy Laurel design tokens (source: DESIGN.md). Single source of truth for colour, type, radius, spacing, shadow. */
+:root {
+  color-scheme: light;
+  /* colour */
+  --pl-canvas: #f4f3f6;
+  --pl-surface: #ffffff;
+  --pl-ink: #1f1d24;
+  --pl-secondary: #6f6c78;
+  --pl-tertiary: #a9a6b2;
+  --pl-hairline: #e7e5ec;
+  --pl-coral: #ff8796;
+  --pl-coral-deep: #f4667a;
+  --pl-coral-soft: #ffe4e8;
+  --pl-laurel: #ffc6ce;
+  --pl-ribbon: #f0525c;
+  --pl-lilac: #d9d0f3;
+  --pl-lilac-soft: #efebfa;
+  --pl-plum: #4b4066;
+  --pl-sunny: #ffc53d;
+  --pl-sunny-soft: #fff1cc;
+  --pl-sunny-ink: #b07a00;
+  --pl-shadow: 0 6px 16px color-mix(in srgb, var(--pl-plum) 5%, transparent);
+  --pl-shadow-tab: 0 -6px 20px color-mix(in srgb, var(--pl-plum) 6%, transparent);
+  /* type */
+  --pl-font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --pl-fs-display: clamp(26px, 7vw, 33px);
+  --pl-fs-figure-small: 44px;
+  --pl-fs-title: 28px;
+  --pl-fs-section: 20px;
+  --pl-fs-row: 16px;
+  --pl-fs-button: 17px;
+  --pl-fs-body: 15px;
+  --pl-fs-meta: 13px;
+  --pl-fs-kicker: 12px;
+  --pl-fs-tab: 12px;
+  /* shape & spacing */
+  --pl-r-button: 18px; --pl-r-chip: 18px; --pl-r-tile: 24px; --pl-r-card: 28px; --pl-r-hero: 32px; --pl-r-sheet: 38px; --pl-r-tab: 30px; --pl-r-capsule: 9999px;
+  --pl-margin: 20px; --pl-card-padding: 18px; --pl-card-gap: 12px; --pl-section-gap: 18px;
+  --pl-button-h: 56px; --pl-tab-h: 72px;
+
+  /* map onto the variables existing modules already read */
+  --page-bg: var(--pl-canvas);
+  --page-fg: var(--pl-ink);
+  --page-muted: var(--pl-secondary);
+  --ink: var(--pl-ink);
+  --ui-surface: var(--pl-surface);
+  --ui-line: var(--pl-hairline);
+  --cream: var(--pl-sunny-soft);
+  --red: var(--pl-coral-deep);
+  --accent: var(--pl-coral);
+  --accent-text: var(--pl-coral-deep);
+  --card-shadow: var(--pl-shadow);
+  --font-ui: var(--pl-font);
+}</style>
 <style id="fp-calendar-style">
 #familyNames .fp-calendar-summary {
   display: block;
@@ -292,29 +347,23 @@ body.kbd #scene [tabindex]:focus{outline:2px solid var(--ui-accent);outline-offs
 }
 </style>
 <style id="fp-bonus-style">
-.fp-bonus-choices, .fp-bonus-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-.fp-bonus-heading { justify-content: space-between; }
-#dlg .fp-bonus-choices button, #dlg .fp-bonus-heading button, #dlg .fp-bonus-card button {
-  min-height: 44px;
-}
-.fp-bonus-note { margin: 8px 0 12px; }
-.fp-bonus-list { margin: 0; padding: 0; list-style: none; }
+.fp-bonus-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .fp-bonus-card {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
-  padding: 8px 0;
-  border-top: 1px solid var(--page-muted);
+  gap: 5px;
+  padding: 8px;
+  border-radius: 10px;
+  background: #f5f6f9;
 }
-.fp-bonus-picture { font-size: 1.25rem; }
-.fp-bonus-card strong, .fp-bonus-card small { display: block; }
-.fp-bonus-card small { margin-top: 2px; color: var(--page-muted); }
+.fp-bonus-card small { color: var(--page-muted); text-align: end; }
+.bonus-page h5 { margin: 12px 0 6px; color: #9b3431; font-size: 14px; }
+.task-points.penalty-points { background: #fde9e7; color: #9b3431; }
+#dlg .fp-bonus-card button { min-height: 36px; min-width: 36px; padding: 4px 7px; font-size: 13px; }
+#dlg .bonus-edit-row { display: grid; grid-template-columns: minmax(0, 1fr) 62px auto auto; gap: 5px; }
+#dlg .bonus-edit-row input { width: 100%; }
+#dlg .bonus-edit-row button { padding-inline: 7px; }
 </style>
 <style id="fp-rank-style">
 .fp-rank-note, .fp-rank-detail {
@@ -363,7 +412,7 @@ body.kbd #scene [tabindex]:focus{outline:2px solid var(--ui-accent);outline-offs
 <style id="fp-parent-style">
 .fp-parent-row > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .fp-parent-row small { display: block; color: var(--page-muted); }
-.fp-parent-actions { display: inline-flex; gap: 6px; flex-shrink: 0; }
+.fp-parent-actions { display: inline-flex; gap: 4px; flex-shrink: 0; }
 .fp-parent-editor { display: grid; gap: 12px; }
 .fp-parent-editor label { display: grid; gap: 4px; }
 .fp-parent-editor input, .fp-parent-editor select { min-width: 0; width: 100%; box-sizing: border-box; }
@@ -371,7 +420,104 @@ body.kbd #scene [tabindex]:focus{outline:2px solid var(--ui-accent);outline-offs
 .fp-parent-editor [role="alert"]:empty { display: none; }
 .fp-parent-editor button { justify-self: start; }
 .fp-parent-add { flex-wrap: wrap; }
-#dlg .fp-parent-actions button, #dlg .fp-parent-add button, #dlg .fp-parent-editor button { min-height: 44px; }
+#dlg .fp-parent-actions button, #dlg .fp-parent-add button, #dlg .fp-parent-editor button,
+#dlg .bonus-edit-row button {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px 7px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.parent-tabs, .parent-child-tabs { display: grid; gap: 6px; }
+.parent-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 10px; }
+.parent-child-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 8px; }
+.parent-child-tabs.child-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#dlg :is(.parent-tabs, .parent-child-tabs) button {
+  min-width: 0;
+  min-height: 36px;
+  padding: 4px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+}
+.parent-content { background: #f5f6f9; border-radius: 12px; padding: 8px; }
+.parent-add { background: #fff; border: 1px solid var(--ui-line); border-radius: 9px; margin-top: 5px; }
+.parent-add summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  box-sizing: border-box;
+  padding: 5px 7px;
+  cursor: pointer;
+  list-style: none;
+}
+.parent-add summary::-webkit-details-marker { display: none; }
+.parent-add summary::before { content: '›'; color: var(--page-muted); }
+.parent-add[open] > summary::before { transform: rotate(90deg); }
+#dlg .parent-add .rv { margin: 0; border: 0; }
+.fp-parent-add input { flex: 1; min-width: 100px; }
+.parent-empty { color: var(--page-muted); margin: 8px 0; }
+.parent-stars strong { color: var(--accent-text); }
+#dlg .parent-stars { margin-bottom: 12px; }
+#dlg .parent-stars button:disabled { opacity: .52; cursor: default; }
+.avatar-editor { display: grid; gap: 12px; max-width: 340px; margin-inline: auto; }
+.avatar-preview { display: grid; justify-items: center; padding: 8px; }
+.avatar-preview .m { width: 144px; height: 144px; }
+.avatar-editor label { display: grid; gap: 4px; }
+.avatar-editor input[type=range] { width: 100%; margin: 0; accent-color: var(--red); }
+.avatar-editor > button { justify-self: start; }
+#parentDeleteDialog {
+  width: min(100% - 32px, 360px);
+  max-height: calc(100dvh - 32px);
+  box-sizing: border-box;
+  padding: 18px;
+  border: 1px solid var(--ui-line);
+  border-radius: 14px;
+  color: var(--page-fg);
+}
+#parentDeleteDialog::backdrop { background: #23304366; }
+#parentDeleteDialog h3 { margin: 0 0 8px; }
+#parentDeleteDialog p { overflow-wrap: anywhere; }
+#parentDeleteDialog form { display: flex; justify-content: flex-end; gap: 8px; }
+#parentDeleteDialog button {
+  min-height: 38px;
+  padding: 5px 10px;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--accent-text);
+  font: inherit;
+  cursor: pointer;
+}
+#parentDeleteDialog #parentDeleteConfirm { background: var(--red); color: #fff; }
+.project-sort-row { display: flex; gap: 4px; align-items: start; position: relative; }
+.project-sort-row > :first-child { flex: 1; min-width: 0; }
+#dlg .project-grip {
+  min-width: 30px;
+  min-height: 36px;
+  padding: 2px;
+  font-size: 14px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.project-sort-row:has(> details) > .project-grip { margin-top: 5px; }
+.project-dragging { z-index: 1; }
+.project-dragging > :first-child { box-shadow: 0 4px 14px #23304326; }
+.project-drop-target::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.project-drop-before .project-drop-target::after { inset: -2px 0 auto; }
+@media (max-width: 420px) {
+  .parent-content { padding: 6px; }
+  #dlg .bonus-edit-row { grid-template-columns: minmax(0, 1fr) 58px; }
+}
 </style>
 <style id="familypoints-layout">
 /* Keep the close control outside the scrolling form and inside the safe area. */
@@ -475,72 +621,324 @@ body.kbd #scene [tabindex]:focus{outline:2px solid var(--ui-accent);outline-offs
 }
 </style>
 <style>
-body {
-  background: #f3efe5;
-  color: #302c25;
-}
 .dashboard {
-  --ink: #302c25;
-  --page-fg: #302c25;
   width: min(100%, 1190px);
   box-sizing: border-box;
   padding: clamp(12px, 3vw, 36px);
+  padding-bottom: calc(114px + env(safe-area-inset-bottom, 0px));
   margin-inline: auto;
   font-family: var(--font-ui);
 }
 .planner {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-  border: 1px solid #aaa08f;
-  border-radius: 19px;
-  background: #fffdf6;
+  gap: 14px;
 }
-.planner-calendar, .planner-tasks { padding: clamp(14px, 2.8vw, 30px); min-width: 0; }
-.planner-calendar { border-inline-end: 1px solid #ded6c7; }
+.planner-calendar, .planner-tasks, .planner-log { padding: clamp(14px, 2.8vw, 30px); min-width: 0; }
+.planner-calendar, .planner-tasks, .planner-log { background: #fff; border-radius: 18px; box-shadow: var(--card-shadow); }
+.planner-log { grid-column: 1 / -1; }
+.log-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.log-header h2 { margin: 0; font-size: clamp(16px, 2.2vw, 20px); }
+.log-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.log-filters button, .log-more {
+  font: inherit;
+  font-size: 13px;
+  color: var(--accent-text);
+  background: #f4f5f8;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  padding: 4px 10px;
+  min-height: 32px;
+  cursor: pointer;
+}
+.log-filters button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #3d210f; }
+.log-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.log-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #f5f6f9;
+  border: 1px solid #e8ebf0;
+  font-size: 13px;
+  min-width: 0;
+}
+.log-time { color: var(--page-muted); font-size: 12px; white-space: nowrap; flex: none; }
+.log-tag {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #e9ecf2;
+  color: var(--page-fg);
+  font-size: 12px;
+  white-space: nowrap;
+  flex: none;
+}
+.log-text { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.log-delta {
+  margin-inline-start: auto;
+  flex: none;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.log-delta.pos { background: #ffeadb; color: var(--accent-text); }
+.log-delta.neg { background: #fde8e8; color: #b42318; }
+.log-empty { margin: 0; color: var(--page-muted); font-size: 13px; }
+.log-more { margin-top: 10px; width: 100%; }
 .month-heading, .month-controls, .point-profile { display: flex; align-items: center; gap: 8px; }
 .month-heading { justify-content: space-between; margin-bottom: 15px; }
 .month-heading h1 { margin: 0; font-size: clamp(28px, 5vw, 46px); }
 .month-controls button, .month-grid button {
   font: inherit;
   color: inherit;
-  border: 1px solid #d7cebc;
-  background: #fffdf6;
+  border: 1px solid transparent;
+  background: #f4f5f8;
   border-radius: 8px;
   cursor: pointer;
   min-height: 40px;
 }
 .month-controls button { min-width: 44px; min-height: 44px; padding-inline: 8px; }
 .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
-.month-grid span { text-align: center; color: #675f52; font-size: 13px; margin-bottom: 5px; }
-.month-grid button[aria-current="date"] { border-color: #765832; font-weight: 800; }
-.month-grid button[aria-pressed="true"] { background: #393328; border-color: #393328; color: #fffdf6; }
-.point-cards, .task-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.point-cards { border-top: 1px solid #ded6c7; padding-top: 14px; margin-top: 16px; }
-.point-cards > div { padding: 10px; background: #f7edda; border-radius: 12px; overflow-wrap: anywhere; }
-.point-cards > div:nth-child(2) { background: #e9efe1; }
-.point-cards strong { display: block; font-size: 23px; margin-top: 6px; }
-.point-cards small, .task-line small { display: block; color: #675f52; font-size: 12px; }
-.point-profile .m { width: 40px; height: 40px; }
-.planner-tasks h2 { margin: 0 0 12px; font-size: 17px; color: #675f52; }
+.month-grid span { text-align: center; color: var(--page-muted); font-size: 13px; margin-bottom: 5px; }
+.month-grid button[aria-current="date"] { border-color: var(--accent); font-weight: 800; }
+.month-grid button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #3d210f; }
+.point-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.point-cards { border-top: 1px solid var(--ui-line); padding-top: 14px; margin-top: 16px; }
+.point-cards > button {
+  padding: 10px;
+  background: #f4f5f8;
+  border: 0;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  text-align: start;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.point-cards > button[aria-pressed="true"] { background: #ffe7d7; }
+.dashboard :is(.point-cards, .month-grid, .actions, .parent-buttons) button:focus-visible {
+  outline-color: #b64812;
+}
+.point-cards strong { color: var(--accent-text); display: block; font-size: 23px; margin-top: 6px; }
+.point-cards small, .task-line small { display: block; color: var(--page-muted); font-size: 12px; }
+.point-cards > button { text-align: center; }
+.point-profile { flex-direction: column; justify-content: center; }
+.point-profile .m { width: 80px; height: 80px; }
+.avatar-crop {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.frame-plain > .avatar-crop { border: 2px solid var(--ink); }
+.m .avatar-crop .ph {
+  display: block;
+  border: 0;
+  border-radius: 0;
+  object-position: var(--avatar-x) var(--avatar-y);
+  transform-origin: var(--avatar-x) var(--avatar-y);
+  transform: scale(var(--avatar-zoom));
+}
+.planner-tasks h2 { margin: 0 0 12px; font-size: 17px; color: var(--page-muted); }
 .task-column { min-width: 0; overflow-wrap: anywhere; }
-.task-column h3 { font-size: clamp(16px, 2.2vw, 24px); margin: 0; padding: 7px 0; border-bottom: 1px solid #ded6c7; }
-.task-line { display: flex; align-items: center; gap: 7px; min-height: 47px; padding: 6px 0; border-bottom: 1px solid #e8e0d3; cursor: pointer; }
-.task-line input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #4c6642; }
-.task-line small { margin-top: 2px; }
-.dashboard .actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.dashboard .actions button { color: #302c25; background: #fffdf6; border: 1px solid #aaa08f; box-shadow: 0 2px #ccc2b2; font-size: clamp(14px, 2vw, 18px); transform: none; }
+.task-column h3 { font-size: clamp(16px, 2.2vw, 24px); margin: 0; padding: 7px 0; border-bottom: 1px solid var(--ui-line); }
+.task-line { display: flex; align-items: center; gap: 10px; min-height: 47px; padding: 8px 12px; margin-top: 9px; border: 1px solid #e8ebf0; border-radius: 14px; background: #f5f6f9; cursor: pointer; }
+.task-line input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: #bf4e16; }
+.task-status {
+  margin-inline-start: auto;
+  text-align: end;
+  flex: 0 0 auto;
+  max-width: 40%;
+}
+.task-points {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #ffeadb;
+  color: var(--accent-text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.project-title { display: flex; align-items: baseline; min-width: 0; gap: 5px; }
+.project-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project-title .task-points { flex: none; }
+#dlg { border: 1px solid var(--ui-line); border-radius: 18px; box-shadow: 0 8px 32px #23304322; }
+#dlg button, #dlg .fl, #dlg input:is([type=text], [type=password], [type=number]), #dlg select { border-color: var(--ui-line); }
+#dlg #dcancel { box-shadow: var(--card-shadow); }
+#dlg > form { background: #f5f6f9; border-radius: 17px; }
+#dlg h3 { margin-bottom: 14px; }
+#dlg .rv, #dlg .fp-rank-row, #dlg .fp-rank-child, #dlg .fp-bonus-card {
+  background: #fff;
+  border: 1px solid var(--ui-line);
+  border-radius: 12px;
+  padding: 8px;
+  margin-bottom: 6px;
+}
+#dlg .project-sort-row .fp-parent-row { flex-wrap: nowrap; gap: 5px; padding: 4px 6px; margin-bottom: 4px; }
+#dlg button:not(.go), #dlg .fl { color: var(--accent-text); }
+#dlg .parent-buttons button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #3d210f;
+}
+#planner[hidden] { display: none; }
+.dashboard #dlg:not(.auth-panel) {
+  position: static;
+  inset: auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: clamp(14px, 2.8vw, 30px);
+  border: 0;
+  background: #fff;
+  box-shadow: var(--card-shadow);
+}
+.dashboard #dlg:not(.auth-panel) > form {
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+  background: #fff;
+}
+.dashboard #dlg:not(.auth-panel) #dcancel {
+  position: static;
+  float: inline-end;
+  width: auto;
+  min-width: 64px;
+  padding: 0 12px;
+  margin: 0 0 12px 10px;
+  font-size: 14px;
+  box-shadow: none;
+}
+.dashboard #dt { min-height: 44px; display: flex; align-items: center; }
+.dashboard #db { clear: both; }
+.dashboard #dlg:not([open]) { display: none; }
+#dlg.auth-panel::backdrop { background: #23304366; }
+#dlg.auth-panel #dcancel { font-size: 14px; width: auto; min-width: 58px; padding-inline: 10px; }
+#dlg #dcancel[hidden] { display: none; }
+.sync-footer {
+  position: fixed;
+  inset: auto 0 calc(70px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: center;
+  padding: 0 12px 6px;
+  pointer-events: none;
+}
+.sync-footer #syncStatus:not([hidden]) {
+  padding: 7px 14px;
+  max-width: 100%;
+  border-radius: 14px;
+  background: #fff1e7;
+  color: var(--accent-text);
+  box-shadow: var(--card-shadow);
+  text-align: center;
+}
+.dashboard .actions {
+  position: fixed;
+  z-index: 2;
+  inset: auto max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #fff;
+  border: 1px solid var(--ui-line);
+  border-radius: 20px;
+  box-shadow: 0 4px 22px #23304324;
+}
+.dashboard .actions button {
+  color: var(--accent-text);
+  background: #fff;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  box-shadow: var(--card-shadow);
+  font-size: clamp(14px, 2vw, 18px);
+  min-height: 48px;
+  padding-block: 6px;
+  transform: none;
+}
+.dashboard .actions button:hover { background: #fff1e7; }
+#dlg button, #dlg .fl, #dlg #dcancel,
+#dlg :is(.parent-tabs, .parent-child-tabs) button { border-radius: 8px; }
+.shop-gifts li small { display: block; margin-top: 3px; color: var(--page-muted); }
+#dlg .shop-gifts li:has([data-shop-gift]) { flex-wrap: nowrap; gap: 6px; }
+.shop-gifts li:has([data-shop-gift]) > div { min-width: 0; }
+#dlg [data-shop-gift] { min-height: 36px; min-width: 36px; padding: 4px 7px; font-size: 13px; }
 @media (max-width: 699px) {
   .planner { grid-template-columns: 1fr; }
-  .planner-calendar { border-inline-end: 0; border-bottom: 1px solid #ded6c7; }
   .dashboard .actions { gap: 5px; }
   .dashboard .actions button { padding-inline: 2px; }
 }
-</style>
+
+/* ===== Posy Laurel (DESIGN.md): off-white canvas with faint white rays, borderless white cards, rounded type, one coral action ===== */
+html { background: var(--pl-canvas); }
+body {
+  color: var(--pl-ink); font-family: var(--pl-font);
+  background:
+    repeating-conic-gradient(from 0deg at 50% 100%, rgba(255,255,255,.75) 0deg 9deg, transparent 9deg 18deg) fixed,
+    var(--pl-canvas);
+}
+.dashboard { padding: clamp(12px, 3vw, 36px) var(--pl-margin); padding-bottom: calc(var(--pl-tab-h) + 40px + env(safe-area-inset-bottom, 0px)); font-family: var(--pl-font); }
+@media (max-width: 420px) { .dashboard { padding-inline: 16px; } }
+.planner { gap: var(--pl-card-gap); }
+/* cards: white, borderless, plum shadow */
+.planner-calendar, .planner-tasks { background: var(--pl-surface); border: 0; border-radius: var(--pl-r-hero); box-shadow: var(--pl-shadow); padding: var(--pl-card-padding); }
+@media (min-width: 700px) { .planner-calendar, .planner-tasks { padding: clamp(18px, 2.8vw, 28px); } }
+/* type: rounded, sentence case, heavy numbers */
+.month-heading h1, #mt { font-family: var(--pl-font); font-weight: 700; font-size: var(--pl-fs-display); letter-spacing: -.6px; line-height: 1.12; color: var(--pl-ink); }
+.planner-tasks h2, .log-header h2, #dlg h3 { font-family: var(--pl-font); font-weight: 700; font-size: var(--pl-fs-section); color: var(--pl-ink); }
+.task-column h3 { font-family: var(--pl-font); font-weight: 700; font-size: var(--pl-fs-section); border-bottom: 0; padding-bottom: 2px; }
+.month-grid span, .point-cards small, .task-line small, .log-time { font-family: var(--pl-font); font-size: var(--pl-fs-meta); font-weight: 500; color: var(--pl-secondary); text-transform: none; letter-spacing: 0; }
+.point-cards strong { font-family: var(--pl-font); font-weight: 800; font-size: var(--pl-fs-figure-small); letter-spacing: -1px; line-height: 1; color: var(--pl-coral); margin-top: 8px; }
+/* month: day chips; selected = coral, today = sunny */
+.month-controls button { background: var(--pl-canvas); border: 0; border-radius: var(--pl-r-capsule); min-width: 44px; min-height: 44px; color: var(--pl-ink); font-weight: 700; }
+.month-grid { gap: 6px; }
+.month-grid button { background: var(--pl-canvas); border: 0; border-radius: var(--pl-r-chip); font-family: var(--pl-font); font-weight: 600; min-height: 44px; color: var(--pl-ink); }
+.month-grid button[aria-current="date"] { background: var(--pl-sunny-soft); color: var(--pl-sunny-ink); box-shadow: none; border: 0; font-weight: 800; }
+.month-grid button[aria-pressed="true"], .log-filters button[aria-pressed="true"], #dlg .parent-buttons button[aria-pressed="true"] { background: var(--pl-coral); color: #fff; border-color: transparent; font-weight: 700; }
+.month-grid button:active, .point-cards > button:active, .dashboard .actions button:active, #dlg button:active { transform: scale(.97); }
+.log-filters button, .log-more { background: var(--pl-canvas); color: var(--pl-secondary); border: 0; border-radius: var(--pl-r-capsule); font-family: var(--pl-font); font-size: var(--pl-fs-meta); font-weight: 600; }
+/* children summary: lilac tiles, selected = white with coral ring */
+.point-cards { border-top: 0; padding-top: 0; margin-top: var(--pl-section-gap); gap: var(--pl-card-gap); }
+.point-cards > button { background: var(--pl-lilac-soft); border-radius: var(--pl-r-card); padding: 14px 10px; color: var(--pl-plum); }
+.point-cards > button[aria-pressed="true"] { background: var(--pl-lilac); color: var(--pl-plum); box-shadow: none; }
+/* task rows: white tiles on canvas wells, kicker-style points */
+.task-line { background: var(--pl-canvas); border: 0; border-radius: var(--pl-r-tile); margin-top: 8px; min-height: 52px; font-size: var(--pl-fs-row); font-weight: 600; }
+.task-line input { accent-color: var(--pl-coral); width: 20px; height: 20px; }
+.task-points { background: var(--pl-coral-soft); color: var(--pl-coral-deep); font-weight: 700; font-size: var(--pl-fs-kicker); border-radius: var(--pl-r-capsule); padding: 3px 9px; }
+.log-item { background: var(--pl-canvas); border: 0; border-radius: var(--pl-r-tile); padding: 10px 12px; }
+.log-tag { background: var(--pl-lilac-soft); color: var(--pl-plum); border-radius: var(--pl-r-capsule); font-size: var(--pl-fs-kicker); font-weight: 700; padding: 2px 9px; }
+.log-delta { background: var(--pl-coral-soft); color: var(--pl-coral-deep); border-radius: var(--pl-r-capsule); font-weight: 700; padding: 2px 9px; }
+/* sheet / dialogs */
+#dlg { border: 0; border-radius: var(--pl-r-sheet) var(--pl-r-sheet) var(--pl-r-hero) var(--pl-r-hero); box-shadow: var(--pl-shadow); background: var(--pl-surface); }
+#dlg > form { background: var(--pl-surface); border-radius: var(--pl-r-sheet); }
+.dashboard #dlg:not(.auth-panel) { border-radius: var(--pl-r-hero); padding: var(--pl-card-padding); background: var(--pl-surface); }
+#dlg #dcancel { background: var(--pl-canvas); border: 0; box-shadow: none; border-radius: var(--pl-r-capsule); color: var(--pl-ink); }
+#dlg .rv, #dlg .fp-rank-row, #dlg .fp-rank-child, #dlg .fp-bonus-card { background: var(--pl-canvas); border: 0; border-radius: var(--pl-r-tile); box-shadow: none; padding: 12px; }
+#dlg button, #dlg .fl, #dlg :is(.parent-tabs, .parent-child-tabs) button { border-radius: var(--pl-r-button); background: var(--pl-canvas); border: 0; box-shadow: none; font-family: var(--pl-font); font-weight: 600; }
+#dlg button:not(.go), #dlg .fl { color: var(--pl-ink); }
+#dlg button.go { background: var(--pl-coral); color: #fff; min-height: var(--pl-button-h); font-size: var(--pl-fs-button); font-weight: 600; }
+#dlg.auth-panel::backdrop, #parentDeleteDialog::backdrop { background: color-mix(in srgb, var(--pl-plum) 40%, transparent); }
+.sync-footer { inset-block-end: calc(70px + env(safe-area-inset-bottom, 0px)); }
+.sync-footer #syncStatus:not([hidden]) { background: var(--pl-lilac-soft); color: var(--pl-plum); border-radius: var(--pl-r-capsule); box-shadow: none; font-size: var(--pl-fs-meta); font-weight: 600; }
+/* tab bar: white, 30pt top corners, flush to the bottom, coral-deep selected/pressed */
+.dashboard .actions {
+  inset: auto 0 0 0; max-width: none; margin: 0; background: var(--pl-surface); border: 0; border-radius: var(--pl-r-tab) var(--pl-r-tab) 0 0; box-shadow: var(--pl-shadow-tab);
+  min-height: auto; padding: 6px max(var(--pl-margin), env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(var(--pl-margin), env(safe-area-inset-left, 0px)); gap: 4px; align-items: center;
+}
+.dashboard .actions button { background: transparent; border: 0; box-shadow: none; border-radius: var(--pl-r-button); color: var(--pl-tertiary); font-family: var(--pl-font); font-weight: 600; font-size: var(--pl-fs-tab); min-height: 48px; padding-block: 8px; }
+.dashboard .actions button:hover { background: var(--pl-canvas); color: var(--pl-ink); }
+.dashboard .actions button:active { background: var(--pl-coral-soft); color: var(--pl-coral-deep); }
+.dashboard button, #dlg button, #dt { -webkit-tap-highlight-color: transparent; }
+.dashboard button:focus, .dashboard button:focus-visible, #dlg button:focus, #dlg button:focus-visible, #dt:focus, #dt:focus-visible { outline: none; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }</style>
 </head>
 <body>
-<main class="wrap dashboard" inert>
-  <p id="syncStatus" role="status">正在连接家庭数据…</p>
-  <div class="planner">
+<main class="wrap dashboard">
+  <div id="planner" class="planner" inert>
     <section class="planner-calendar" aria-label="月历与积分">
       <header class="month-heading">
         <h1 id="mt"></h1>
@@ -552,21 +950,30 @@ body {
       </header>
       <div class="month-grid" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
       <div class="month-grid" id="cards" aria-label="选择日期"></div>
-      <div id="familyNames" class="point-cards"><div id="childSummary0"></div><div id="childSummary1"></div></div>
+      <div id="familyNames" class="point-cards" role="group" aria-label="切换宝宝"><button type="button" id="childSummary0" data-child="0"></button><button type="button" id="childSummary1" data-child="1"></button></div>
     </section>
-    <section class="planner-tasks" aria-labelledby="selectedDate">
-      <h2 id="selectedDate"></h2>
+    <section class="planner-tasks" aria-label="每日任务">
       <div id="dailyTasks" class="task-columns"></div>
     </section>
   </div>
-  <nav class="actions" aria-label="功能入口">
+  <dialog id="dlg" aria-labelledby="dt"><button id="dcancel" type="button" aria-label="返回日历">返回</button><form method="dialog"><h3 id="dt" tabindex="-1"></h3><div id="db"></div><menu><button id="dok" class="go" value="ok">确定</button></menu></form></dialog>
+
+  <nav id="featureNav" class="actions" aria-label="功能入口" inert>
     <button type="button" id="bRank">本月排行</button>
     <button type="button" id="bShop">兑换商店</button>
     <button type="button" id="bBonus">额外积分</button>
     <button type="button" id="bParent">家长控制</button>
   </nav>
 </main>
-<dialog id="dlg"><button id="dcancel" type="button" aria-label="关闭弹窗">×</button><form method="dialog"><h3 id="dt"></h3><div id="db"></div><menu><button id="dok" class="go" value="ok">确定</button></menu></form></dialog>
+<footer class="sync-footer"><p id="syncStatus" role="status">正在连接家庭数据…</p></footer>
+<dialog id="parentDeleteDialog" aria-labelledby="parentDeleteTitle" aria-describedby="parentDeleteMessage">
+  <h3 id="parentDeleteTitle">确认删除</h3>
+  <p id="parentDeleteMessage"></p>
+  <form method="dialog">
+    <button type="submit" autofocus data-a="parent-delete-cancel">取消</button>
+    <button type="button" id="parentDeleteConfirm">确认删除</button>
+  </form>
+</dialog>
 <script>
 (function(){
 var KEY='kidpoints.v2',S=null;
@@ -582,13 +989,25 @@ async function flush(){if(saving||!queued||blocked)return;saving=true;queued=fal
  try{var r=await fetch('/api/state',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:version,state:JSON.parse(snapshot)})});
  if(!r.ok)throw new Error(r.status===409?'另一台设备已修改数据。当前修改已留在此浏览器，请刷新后查看最新数据。':r.status===401?'登录已过期，请刷新并重新验证。':'保存失败，当前修改已留在此浏览器。请检查网络后刷新。');
  var d=await r.json();version=d.version;status('已保存到服务器');
- }catch(e){blocked=true;try{localStorage.setItem(KEY+'.unsynced.'+Date.now(),JSON.stringify(S))}catch(_){}status(e.message);document.querySelector('main').inert=true;modal('数据未同步','<p>'+esc(e.message)+'</p>',false)}
+ }catch(e){blocked=true;try{localStorage.setItem(KEY+'.unsynced.'+Date.now(),JSON.stringify(S))}catch(_){}status(e.message);setLocked(true);modal('数据未同步','<p>'+esc(e.message)+'</p>',false)}
  finally{saving=false;if(queued&&!blocked)flush()}}
-function gate(title,next){modal(title,'<input type="password" id="f1" inputmode="numeric" autocomplete="off" placeholder="请输入家长密码"><p id="authError" role="alert"></p>','验证',function(){
- var v=$('f1').value;$('dok').disabled=true;
- fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:v})}).then(async function(r){var d=await r.json();if(!r.ok)throw new Error(d.error||'验证失败');dlg.close();next()}).catch(function(e){$('authError').textContent=e.message;$('dok').disabled=false});return false});}
-async function boot(){try{var r=await fetch('/api/state');if(r.status===401){gate('FamilyPoints · 家庭验证',boot);return}if(!r.ok)throw new Error('暂时无法读取服务器数据，请刷新重试');var d=await r.json();version=d.version;if(d.state){S=d.state;cache()}ready=true;document.querySelector('main').inert=false;render();status('');if(!d.state)save()}catch(e){status(e.message)}}
-setInterval(async function(){if(!ready||saving||queued||blocked||dlg.open||document.hidden)return;try{var r=await fetch('/api/state');if(r.status===401){ready=false;document.querySelector('main').inert=true;boot();return}if(!r.ok)return;var d=await r.json();if(saving||queued||blocked||dlg.open)return;if(d.state&&d.version>version){S=d.state;version=d.version;cache();render();status('已同步最新数据')}}catch(e){}},5000);
+const verificationKey = KEY + '.verifiedUntil';
+const verificationDuration = 30 * 60 * 1000;
+let verifiedUntil = 0;
+function rememberVerification(until) {
+  verifiedUntil = until;
+  try { localStorage.setItem(verificationKey, String(until)); } catch (_) {}
+}
+function recentlyVerified() {
+  try { verifiedUntil = Number(localStorage.getItem(verificationKey) ?? verifiedUntil); } catch (_) {}
+  const remaining = verifiedUntil - new Date().getTime();
+  return remaining > 0 && remaining <= verificationDuration;
+}
+function gate(title,next){modal(title,'<input type="password" id="f1" inputmode="numeric" autocomplete="off" placeholder="请输入家长密码" aria-label="家长密码" autofocus><p id="authError" role="alert"></p>','验证',function(){
+ var input=$('f1');$('dok').disabled=true;
+ fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})}).then(async function(r){var d=await r.json();if(!dlg.open||$('f1')!==input)return;if(!r.ok)throw new Error(d.error||'验证失败');rememberVerification(new Date().getTime()+verificationDuration);closeFeaturePanel();next()}).catch(function(e){if(dlg.open&&$('f1')===input){$('authError').textContent=e.message;$('dok').disabled=false}});return false},true);}
+async function boot(){try{var r=await fetch('/api/state');if(r.status===401){rememberVerification(0);gate('FamilyPoints · 家庭验证',boot);return}if(!r.ok)throw new Error('暂时无法读取服务器数据，请刷新重试');var d=await r.json();version=d.version;if(d.state){S=d.state;cache()}ready=true;setLocked(false);render();status('');if(!d.state)save()}catch(e){status(e.message)}}
+setInterval(async function(){if(!ready||saving||queued||blocked||dlg.open||document.hidden)return;try{var r=await fetch('/api/state');if(r.status===401){ready=false;setLocked(true);boot();return}if(!r.ok)return;var d=await r.json();if(saving||queued||blocked||dlg.open)return;if(d.state&&d.version>version){S=d.state;version=d.version;cache();render();status('已同步最新数据')}}catch(e){}},5000);
 window.addEventListener('beforeunload',function(e){if(saving||queued){e.preventDefault();e.returnValue=''}});
 
 var ym=new Date();ym.setDate(1);
@@ -596,23 +1015,195 @@ function $(i){return document.getElementById(i)}
 function pad(n){return String(n).padStart(2,'0')}
 function ds(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function bal(k){return k.e.reduce(function(a,x){return x.s==='ok'?a+x.p:a},0)}
+
 function ent(k,d,id){return k.e.filter(function(x){return x.d===d&&x.tid===id})[0]}
 function doneN(k,d){return k.tasks.filter(function(t){var x=ent(k,d,t.id);return x&&(x.s==='ok'||x.s==='wait')}).length}
 function face(h){var s='stroke="#2b2a3d" stroke-width="3" stroke-linecap="round"';
  return '<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="38" fill="#f6cfa6" '+s+'/><path d="M42 18q8-14 16 0" fill="none" '+s+'/>'+(h?'<circle cx="37" cy="50" r="5" fill="#2b2a3d"/><circle cx="63" cy="50" r="5" fill="#2b2a3d"/><path d="M36 66q14 16 28 0z" fill="#c63f30" '+s+'/>':'<path d="M31 50q6-6 12 0M57 50q6-6 12 0M35 72q15-14 30 0" fill="none" '+s+'/><path d="M36 56q-4 10 0 14q4-4 0-14M64 56q-4 10 0 14q4-4 0-14" fill="#5ee0ff" stroke="#2b2a3d" stroke-width="1.5"/>')+'<circle cx="28" cy="62" r="5" fill="#e7a6a0" opacity=".8"/><circle cx="72" cy="62" r="5" fill="#e7a6a0" opacity=".8"/></svg>'}
 var dlg=$('dlg'),okFn=null;
-function modal(title,html,okText,fn){$('dt').textContent=title;$('db').innerHTML=html;okFn=fn||null;
+function modal(title,html,okText,fn,auth=false){if(auth&&dlg.open)closeFeaturePanel();$('dcancel').hidden=!ready;$('dt').textContent=title;$('db').innerHTML=html;okFn=fn||null;
  $('dok').textContent=okText||'确定';$('dok').style.display=okText===false?'none':'';$('dok').disabled=false;
- if(!dlg.open)dlg.showModal()}
-$('dcancel').onclick=function(){dlg.close()};
+ if(!dlg.open)openFeaturePanel(auth)}
+$('dcancel').onclick=()=>{if(ready)closeFeaturePanel()};
 $('dok').onclick=function(e){if(okFn&&okFn()===false)e.preventDefault()};
 let selectedDay = ds(new Date());
+let selectedChild = 0;
+let renderedToday = selectedDay;
+let renderedStarDate = starDate();
+let panelTrigger;
+let logFilter = 'all';
+let logExpanded = false;
+
+function recordLog(type, text, child = '', delta = null, target = S) {
+  if (!target) return;
+  if (!Array.isArray(target.logs)) target.logs = [];
+  target.logs.unshift({
+    at: new Date().toISOString(),
+    type,
+    text,
+    child,
+    delta: typeof delta === 'number' && !Number.isNaN(delta) ? delta : null
+  });
+  if (target.logs.length > 100) target.logs.length = 100;
+}
+
+function formatLogTime(value) {
+  if (!value) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value.slice(5);
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value).slice(5, 16);
+  const bj = beijingDate(date).toISOString();
+  return bj.slice(5, 10) + ' ' + bj.slice(11, 16);
+}
+
+function fallbackLogs() {
+  const items = [];
+  S.kids.forEach(kid => {
+    (kid.e || []).forEach((entry, order) => {
+      if (!starEarned(entry)) return;
+      let type = '打卡';
+      let text = entry.t || '每日任务';
+      if (entry.kind === 'redemption') {
+        type = '兑换';
+        text = '兑换「' + (entry.gift || entry.t.replace(/^兑换[：:]/, '')) + '」';
+      } else if (entry.kind === 'star-adjustment') {
+        type = '家长调整';
+        text = entry.p >= 0 ? '家长手动加星' : '家长手动减星';
+      } else if (/^惩罚[：:]/.test(text) || entry.p < 0) {
+        type = '惩罚';
+        text = text.replace(/^惩罚[：:]/, '');
+      } else if (/^额外积分[：:]/.test(text) || entry.tid < 0) {
+        type = '额外积分';
+        text = text.replace(/^额外积分[：:]/, '');
+      }
+      items.push({
+        at: entry.redeemedAt || entry.d || '',
+        order,
+        type,
+        text,
+        child: kid.name,
+        delta: entry.p
+      });
+    });
+  });
+  return items.sort((a, b) => String(b.at).localeCompare(String(a.at)) || b.order - a.order).slice(0, 30);
+}
+
+function activityLogHtml() {
+  const source = Array.isArray(S.logs) && S.logs.length ? S.logs : fallbackLogs();
+  const filterName = logFilter === 'all' ? '' : S.kids[Number(logFilter)]?.name;
+  const filtered = filterName ? source.filter(item => item.child === filterName) : source;
+  const limit = logExpanded ? 50 : 10;
+  const shown = filtered.slice(0, limit);
+  const filters = '<button type="button" data-log-filter="all" aria-pressed="' + (logFilter === 'all') + '">全部</button>' +
+    S.kids.map((kid, index) => '<button type="button" data-log-filter="' + index +
+      '" aria-pressed="' + (logFilter === String(index)) + '">' + esc(kid.name) + '</button>').join('');
+  const rows = shown.map(item => {
+    const childPrefix = item.child ? esc(item.child) + ' · ' : '';
+    const deltaHtml = typeof item.delta === 'number' && item.delta !== 0
+      ? '<span class="log-delta ' + (item.delta > 0 ? 'pos' : 'neg') + '">' +
+        (item.delta > 0 ? '+' : '') + esc(item.delta) + '⭐</span>'
+      : '';
+    return '<li class="log-item"><span class="log-time">' + esc(formatLogTime(item.at)) +
+      '</span><span class="log-tag">' + esc(item.type) + '</span><span class="log-text" title="' +
+      esc((item.child ? item.child + ' · ' : '') + item.text) + '">' + childPrefix +
+      esc(item.text) + '</span>' + deltaHtml + '</li>';
+  }).join('');
+  const more = filtered.length > 10
+    ? '<button type="button" class="log-more" data-log-toggle="1">' +
+      (logExpanded ? '收起日志' : '查看更多（共 ' + filtered.length + ' 条）') + '</button>'
+    : '';
+  return '<div class="parent-log-panel"><div class="log-header"><div class="log-filters" role="group" aria-label="筛选操作日志">' +
+    filters + '</div></div>' +
+    (rows ? '<ul class="log-list">' + rows + '</ul>' + more : '<p class="log-empty">暂无操作记录</p>') + '</div>';
+}
+
+function beijingDate(now = new Date()) {
+  return new Date(now.getTime() + 8 * 60 * 60 * 1000);
+}
+
+function starDate(now) {
+  return beijingDate(now).toISOString().slice(0, 10);
+}
+
+function starWeek() {
+  const date = beijingDate();
+  date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7);
+  return date.toISOString().slice(0, 10);
+}
+
+function starEarned(entry) {
+  // Older submissions count on their original date without rewriting saved records.
+  return entry.s === 'ok' || entry.s === 'wait';
+}
+
+function starEntryDate(entry) {
+  return entry.creditedOn ?? (entry.redeemedAt ? starDate(new Date(entry.redeemedAt)) : entry.d);
+}
+
+function bal(kid) {
+  const monday = starWeek();
+  const balance = kid.e.reduce((total, entry) => {
+    return starEarned(entry) && starEntryDate(entry) >= monday ? total + entry.p : total;
+  }, 0);
+  return Math.max(0, balance);
+}
+
+function canUncheckTask(kid, entry) {
+  return (entry.directTask || entry.s === 'wait') &&
+    (starEntryDate(entry) < starWeek() || bal(kid) >= entry.p);
+}
+
+function setLocked(locked) {
+  $('planner').inert = locked;
+  $('featureNav').inert = locked;
+}
+
+function openFeaturePanel(auth) {
+  panelTrigger = document.activeElement;
+  dlg.classList.toggle('auth-panel', auth);
+  if (auth) {
+    dlg.showModal();
+    return;
+  }
+  $('planner').hidden = true;
+  dlg.show();
+  $('dt').focus?.();
+}
+
+function closeFeaturePanel() {
+  if (!dlg.open) return;
+  dlg.close();
+  restorePlanner();
+}
+
+function restorePlanner() {
+  if (dlg.open || !$('planner').hidden) return;
+  $('planner').hidden = false;
+  panelTrigger?.focus?.();
+}
+
+dlg.addEventListener('close', restorePlanner);
+dlg.addEventListener('cancel', event => {
+  if (!ready) event.preventDefault();
+});
+dlg.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && ready && !$('dcancel').disabled) closeFeaturePanel();
+});
+$('featureNav').addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (button && dlg.open && !dlg.classList.contains('auth-panel')) {
+    panelTrigger = button;
+    $('dt').focus();
+  }
+});
 
 function render() {
   const year = ym.getFullYear();
   const month = ym.getMonth();
   const today = ds(new Date());
+  renderedToday = today;
+  renderedStarDate = starDate();
   const first = new Date(year, month, 1);
   const count = new Date(year, month + 1, 0).getDate();
   const offset = (first.getDay() + 6) % 7;
@@ -625,25 +1216,27 @@ function render() {
         (day === today ? ' aria-current="date"' : '') + '>' + (index + 1) + '</button>';
     }).join('');
 
-  const date = new Date(selectedDay + 'T00:00:00');
-  $('selectedDate').textContent = (date.getMonth() + 1) + '月' + date.getDate() + '日的任务';
-  $('dailyTasks').innerHTML = S.kids.map((kid, index) => {
-    const pending = kid.tasks.filter(task => ent(kid, selectedDay, task.id)?.s === 'wait').length;
-    $('childSummary' + index).innerHTML = '<div class="point-profile">' + avatar(kid, true) +
-      '<b>' + esc(kid.name) + '</b></div><strong>⭐ ' + bal(kid) + '</strong>' +
-      (pending ? '<small>' + pending + ' 项待审核</small>' : '');
-    const tasks = kid.tasks.map(task => {
+  S.kids.forEach((kid, index) => {
+    const summary = $('childSummary' + index);
+    summary.setAttribute('aria-pressed', String(index === selectedChild));
+    summary.innerHTML = '<span class="point-profile">' + avatar(kid, true, 'span') +
+      '<b>' + esc(kid.name) + '</b></span><strong>⭐ ' + bal(kid) + '</strong>';
+  });
+  const kid = S.kids[selectedChild];
+  const tasks = kid.tasks.map(task => {
       const entry = ent(kid, selectedDay, task.id);
-      const status = {ok: '已通过', wait: '待审核', no: '可重新提交'}[entry?.s] || '';
-      return '<label class="task-line"><input type="checkbox" data-child="' + index +
-        '" data-tid="' + task.id + '"' + (entry && entry.s !== 'no' ? ' checked' : '') +
-        (entry?.s === 'ok' || selectedDay > today ? ' disabled' : '') + '><span>' +
-        esc((entry || task).t) + '<small>+' + esc((entry || task).p) + '分' +
-        (status ? ' · ' + status : '') + '</small></span></label>';
+      const name = esc((entry || task).t);
+      const checked = entry && starEarned(entry);
+      const status = checked ? '已打卡' : '';
+      return '<label class="task-line"><input type="checkbox" data-child="' + selectedChild +
+        '" data-tid="' + task.id + '"' + (checked ? ' checked' : '') +
+        ((checked && !canUncheckTask(kid, entry)) || selectedDay > today ? ' disabled' : '') +
+        '><span class="project-title"><span class="project-name" title="' + name + '">' + name +
+        '</span> <strong class="task-points">+' + esc((entry || task).p) + '分</strong></span>' +
+        (status ? '<small class="task-status">' + status + '</small>' : '') + '</label>';
     }).join('');
-    return '<section class="task-column"><h3>' + esc(kid.name) + '</h3>' +
+  $('dailyTasks').innerHTML = '<section class="task-column"><h3>' + esc(kid.name) + '</h3>' +
       (tasks || '<p>还没有每日任务</p>') + '</section>';
-  }).join('');
 }
 
 function selectDay(day) {
@@ -663,6 +1256,18 @@ function changeMonth(step) {
 $('prev').onclick = () => changeMonth(-1);
 $('next').onclick = () => changeMonth(1);
 $('goToday').onclick = () => selectDay(ds(new Date()));
+$('familyNames').onclick = event => {
+  const button = event.target.closest('button[data-child]');
+  if (!button) return;
+  selectedChild = Number(button.dataset.child);
+  render();
+};
+setInterval(() => {
+  const today = ds(new Date());
+  if (!ready || (renderedToday === today && renderedStarDate === starDate())) return;
+  if (selectedDay === renderedToday && selectedDay !== today) selectDay(today);
+  else render();
+}, 1000);
 $('cards').onclick = event => {
   const day = event.target.closest('button[data-day]')?.dataset.day;
   if (!day) return;
@@ -671,19 +1276,26 @@ $('cards').onclick = event => {
 };
 $('dailyTasks').onchange = event => {
   const checkbox = event.target;
-  if (!ready || blocked || checkbox.disabled || selectedDay > ds(new Date())) return;
+  const today = ds(new Date());
+  if (!ready || blocked || checkbox.disabled || selectedDay > today) return;
   const kid = S.kids[Number(checkbox.dataset.child)];
   const id = Number(checkbox.dataset.tid);
   const task = kid?.tasks.find(item => item.id === id);
   if (!task) return;
   const entry = ent(kid, selectedDay, id);
-  if (entry?.s === 'ok') return;
   if (checkbox.checked) {
-    if (entry) entry.s = 'wait';
-    else kid.e.push({d: selectedDay, tid: id, t: task.t, p: task.p, s: 'wait'});
-  } else if (entry?.s === 'wait') {
+    if (entry && starEarned(entry)) return;
+    const credit = {s: 'ok', creditedOn: selectedDay, directTask: true};
+    if (entry) Object.assign(entry, credit);
+    else kid.e.push({d: selectedDay, tid: id, t: task.t, p: task.p, ...credit});
+    recordLog('打卡', '完成「' + (entry || task).t + '」（' + selectedDay + '）', kid.name, (entry || task).p);
+  } else if (entry && starEarned(entry) && canUncheckTask(kid, entry)) {
     kid.e.splice(kid.e.indexOf(entry), 1);
-  } else return;
+    recordLog('取消打卡', '取消「' + entry.t + '」（' + selectedDay + '）', kid.name, -entry.p);
+  } else {
+    render();
+    return;
+  }
   save();
   render();
   $('dailyTasks').querySelector('[data-child="' + checkbox.dataset.child +
@@ -691,7 +1303,7 @@ $('dailyTasks').onchange = event => {
 };
 
 function pw(m){var d=new Date(Date.now()-(m||0)*60000);return(pad(d.getHours())+pad(d.getMinutes())).split('').reverse().join('')}
-$('bParent').onclick=function(){gate('家长设置',fpParentOpen)};
+$('bParent').onclick=function(){recentlyVerified()?fpParentOpen():gate('家长设置',fpParentOpen)};
 function opts(){return[1,2,3,5].map(function(p){return'<option value="'+p+'">'+p+'分</option>'}).join('')}
 const avatarFrames = [
   { id: 'plain', icon: '', label: '默认' },
@@ -702,79 +1314,295 @@ const avatarFrames = [
   { id: 'rainbow', icon: '🌈', label: '彩虹' }
 ];
 let parentSection = '0';
+let parentChildView = 'daily';
+let parentProfileChild = 0;
+const parentChildViews = {daily: '每日任务', bonus: '额外积分', penalties: '惩罚', gifts: '礼物'};
 
 function selectedFrame(kid) {
   return avatarFrames.find(frame => frame.id === kid.avatarFrame) || avatarFrames[0];
 }
 
-function avatar(kid, happy) {
+function avatar(kid, happy, tag = 'div') {
   const frame = selectedFrame(kid);
-  const picture = kid.img ? '<img class="ph" alt="" src="' + esc(kid.img) + '">' : face(happy);
-  return '<div class="m frame-' + frame.id + '">' + picture +
+  const picture = kid.img ? '<span class="avatar-crop" style="' + avatarPositionStyle(avatarPosition(kid)) +
+    '"><img class="ph" alt="" src="' + esc(kid.img) + '"></span>' : face(happy);
+  return '<' + tag + ' class="m frame-' + frame.id + '">' + picture +
     (frame.icon ? '<span class="frame-charm" aria-hidden="true">' + frame.icon + '</span>' : '') +
-    '</div>';
+    '</' + tag + '>';
+}
+
+function avatarPosition(kid) {
+  const position = kid.avatarPosition ?? {};
+  const bound = (value, fallback, min, max) =>
+    Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
+  return {
+    x: bound(position.x, 50, 0, 100),
+    y: bound(position.y, 50, 0, 100),
+    zoom: bound(position.zoom, 100, 100, 200)
+  };
+}
+
+function avatarPositionStyle({x, y, zoom}) {
+  return '--avatar-x:' + x + '%;--avatar-y:' + y + '%;--avatar-zoom:' + zoom / 100;
 }
 
 function settings() {
-  const sections = S.kids.map((kid, i) => [String(i), fpParentTab(kid)]);
-  sections.push(['gifts', '🎁 礼物']);
+  const sections = S.kids.map((kid, i) => [String(i), kid.name]);
+  sections.push(['profile', '名字和头像'], ['logs', '操作日志']);
   const tabs = sections.map(([id, name]) =>
     '<button type="button" data-a="parent-section" data-section="' + id +
     '" aria-pressed="' + (id === parentSection) + '">' + esc(name) + '</button>'
   ).join('');
-  const body = parentSection === 'gifts' ? giftSettings() : childSettings(Number(parentSection));
+  const body = parentSection === 'profile' ? familyProfiles() :
+    parentSection === 'logs' ? (typeof activityLogHtml === 'function' ? activityLogHtml() : '<p class="log-empty">暂无操作记录</p>') :
+    childSettings(Number(parentSection));
   const form = dlg.querySelector('form');
   const scroll = form.scrollTop;
-  modal('⚙️ 家长设置', '<div class="parent-buttons" role="group" aria-label="设置分类">' + tabs + '</div>' + body, false);
+  modal('家长设置', '<div class="parent-buttons parent-tabs" role="group" aria-label="设置分类">' +
+    tabs + '</div><div class="parent-content">' + body + '</div>', '完成');
   form.scrollTop = scroll;
 }
 
-function fpParentTab(kid) {
-  const count = kid.e.filter(entry => entry.s === 'wait').length;
-  return count ? kid.name + ' · ' + count + ' 待审' : kid.name;
-}
-
 function fpParentOpen() {
-  const hasPending = kid => kid && kid.e.some(entry => entry.s === 'wait');
-  const first = S.kids.findIndex(hasPending);
-  if (first >= 0 && !hasPending(S.kids[Number(parentSection)])) parentSection = String(first);
   settings();
   dlg.querySelector('form').scrollTop = 0;
 }
 
-function fpParentReviews(kid, i) {
-  const queue = kid.e.map((entry, index) => ({entry, index}))
-    .filter(item => item.entry.s === 'wait')
-    .sort((a, b) => a.entry.d.localeCompare(b.entry.d) || a.index - b.index);
-  const rows = queue.map(({entry, index}) => {
-    const target = ' data-i="' + i + '" data-j="' + index + '"';
-    return '<div class="rv fp-parent-row"><div><small>' + esc(entry.d) + '</small>' +
-      '<span>' + esc(entry.t) + ' <b>' + (entry.p > 0 ? '+' : '') + esc(entry.p) +
-      ' 分</b></span></div><span class="fp-parent-actions"><button type="button" data-a="ok"' +
-      target + '>通过</button><button type="button" data-a="no"' + target + '>驳回</button></span></div>';
-  });
-  return '<h4>待审核' + (queue.length ? '（' + queue.length + '）' : '') + '</h4>' +
-    (rows.join('') || '<p>暂无待审核任务</p>');
+async function uploadAvatar(input) {
+  const kid = S.kids[Number(input.dataset.up)];
+  const url = URL.createObjectURL(input.files[0]);
+  try {
+    const photo = new Image();
+    photo.src = url;
+    await photo.decode();
+    const scale = Math.min(1, 720 / Math.max(photo.naturalWidth, photo.naturalHeight));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(photo.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(photo.naturalHeight * scale));
+    canvas.getContext('2d').drawImage(photo, 0, 0, canvas.width, canvas.height);
+    if (input.isConnected && dlg.open) {
+      editAvatarPosition(kid, canvas.toDataURL('image/jpeg', .84), {x: 50, y: 50, zoom: 100});
+    }
+  } catch {
+    if (input.isConnected) {
+      input.value = '';
+      status('无法读取这张照片，请选择另一张。');
+    }
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function editAvatarPosition(kid, img, position) {
+  const slider = (key, label, min, max) => '<label>' + label +
+    '<input type="range" id="avatar-' + key + '" min="' + min + '" max="' + max +
+    '" value="' + position[key] + '"></label>';
+  const read = () => ({x: +$('avatar-x').value, y: +$('avatar-y').value, zoom: +$('avatar-zoom').value});
+  modal('调整头像', '<div class="avatar-editor"><div class="avatar-preview">' +
+    avatar({...kid, img, avatarPosition: position}, true) + '</div>' +
+    slider('x', '左右位置', 0, 100) + slider('y', '上下位置', 0, 100) +
+    slider('zoom', '放大比例', 100, 200) +
+    '<button type="button" data-a="avatar-cancel">取消</button></div>', '保存头像', () => {
+      if (!ready || blocked) return false;
+      kid.img = img;
+      kid.avatarPosition = read();
+      save();
+      render();
+      settings();
+      return false;
+    });
+  const editor = $('db').querySelector('.avatar-editor');
+  const preview = editor.querySelector('.avatar-crop');
+  editor.addEventListener('input', () => { preview.style.cssText = avatarPositionStyle(read()); });
+}
+
+function confirmParentDelete(name, remove) {
+  if (!ready || blocked) return;
+  const prompt = $('parentDeleteDialog');
+  if (prompt.open) return;
+  const scroll = window.scrollY;
+  $('parentDeleteMessage').textContent = '确定删除「' + name + '」？';
+  $('parentDeleteConfirm').onclick = () => {
+    if (!prompt.open || !ready || blocked) return;
+    prompt.close();
+    remove();
+    save();
+    render();
+    refreshParentSettings(scroll);
+  };
+  prompt.showModal();
+}
+
+function refreshParentSettings(scroll = window.scrollY, inputId) {
+  settings();
+  const details = inputId && $(inputId)?.closest('details');
+  if (details) details.open = true;
+  window.scrollTo({top: scroll, behavior: 'instant'});
+}
+
+function fpParentStars(kid, index) {
+  const balance = bal(kid);
+  const button = (action, label, disabled = false) =>
+    '<button type="button" data-a="' + action + '" data-i="' + index + '"' +
+    (disabled ? ' disabled' : '') + '>' + label + '</button>';
+  return '<div class="rv parent-stars"><strong>可用星星 · ' + esc(balance) +
+    '</strong><span class="fp-parent-actions">' + button('star-minus', '－1 星', balance < 1) +
+    button('star-plus', '＋1 星') + '</span></div>';
+}
+
+function fpAdjustStars(kid, index, delta, action) {
+  if (!ready || blocked || !kid || parentSection !== String(index)) return;
+  if (delta < 0 && bal(kid) < 1) return;
+  kid.e.push({kind: 'star-adjustment', d: ds(new Date()), tid: 0,
+    t: '家长调整星星', p: delta, s: 'ok', creditedOn: starDate()});
+  if (typeof recordLog === 'function') {
+    recordLog('家长调整', delta > 0 ? '家长手动加星' : '家长手动减星', kid.name, delta);
+  }
+  save();
+  render();
+  settings();
+  const button = dlg.querySelector('[data-a="' + action + '"]');
+  (button?.disabled ? dlg.querySelector('[data-a="star-plus"]') : button)?.focus();
 }
 
 function fpParentTasks(kid, i) {
-  return kid.tasks.map((task, j) => {
+  if (!kid.tasks.length) return '';
+  return sortableProjects('tasks', kid.tasks, task => task.t, (task, j) => {
     const target = ' data-i="' + i + '" data-j="' + j + '"';
-    return '<div class="rv fp-parent-row"><span>' + esc(task.t) + ' · ' + esc(task.p) +
-      ' 分</span><span class="fp-parent-actions"><button type="button" data-a="fp-parent-edit"' +
+    return '<div class="rv fp-parent-row"><span class="project-title"><span class="project-name" title="' +
+      esc(task.t) + '">' + esc(task.t) + '</span> <strong class="task-points">+' + esc(task.p) +
+      '分</strong></span><span class="fp-parent-actions"><button type="button" data-a="fp-parent-edit"' +
       target + '>编辑</button><button type="button" data-a="dt"' + target + '>删除</button></span></div>';
-  }).join('');
+  });
 }
 
+function sortableProjects(key, items, name, row) {
+  return '<div class="project-sort" data-sort-key="' + key + '">' +
+    items.map((item, index) => '<div class="project-sort-row">' + row(item, index) +
+      (items.length > 1 ? '<button type="button" class="project-grip" aria-label="移动' +
+        esc(name(item)) + '" title="拖动排序，也可用上下方向键">⠿</button>' : '') +
+      '</div>').join('') + '</div>';
+}
+
+function moveProject(list, from, to, offset = 0) {
+  if (!ready || blocked || from === to) return;
+  const key = list.dataset.sortKey;
+  const kid = S.kids[Number(parentSection)];
+  const items = (key === 'gifts' ? giftsFor(kid) : key === 'bonus' ? kidBonus(kid) : kid[key]).slice();
+  if (!items[from] || !items[to]) return;
+  const starts = Array.from(list.children, row => row.getBoundingClientRect().top);
+  const [item] = items.splice(from, 1);
+  items.splice(to, 0, item);
+  const [top] = starts.splice(from, 1);
+  starts.splice(to, 0, top + offset);
+  kid[key] = items;
+  save();
+  render();
+  refreshParentSettings();
+  const rows = $('db').querySelector('.project-sort').children;
+  rows[to].querySelector('.project-grip')?.focus({preventScroll: true});
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  Array.from(rows).forEach((row, index) => {
+    const distance = starts[index] - row.getBoundingClientRect().top;
+    if (Math.abs(distance) < 1) return;
+    row.animate([
+      {transform: 'translateY(' + distance + 'px)'},
+      {transform: 'translateY(' + (-distance * .12) + 'px)', offset: .70},
+      {transform: 'translateY(0)'}
+    ], {duration: 270, easing: 'ease-out'});
+  });
+}
+
+let projectDrag;
+$('db').addEventListener('pointerdown', event => {
+  const grip = event.target.closest('.project-grip');
+  if (!grip || !ready || blocked || projectDrag || event.button !== 0) return;
+  const row = grip.closest('.project-sort-row');
+  const list = row.parentElement;
+  const rows = Array.from(list.children);
+  const from = rows.indexOf(row);
+  projectDrag = {pointer: event.pointerId, row, list, rows, from, to: from,
+    start: event.clientY, y: event.clientY, scroll: window.scrollY, offset: 0, frame: 0};
+  grip.setPointerCapture(event.pointerId);
+  row.classList.add('project-dragging');
+});
+function positionProject(drag) {
+  drag.offset = drag.y - drag.start + (window.scrollY - drag.scroll);
+  drag.row.style.translate = '0 ' + drag.offset + 'px';
+  drag.to = drag.rows.filter(row => {
+    if (row === drag.row) return false;
+    const rect = row.getBoundingClientRect();
+    return drag.y > rect.top + rect.height / 2;
+  }).length;
+  drag.list.classList.toggle('project-drop-before', drag.to < drag.from);
+  drag.rows.forEach((row, index) => row.classList.toggle('project-drop-target',
+    index === drag.to && drag.to !== drag.from));
+}
+function scrollProjectDrag() {
+  const drag = projectDrag;
+  if (!drag || !drag.row.isConnected) return;
+  const bottom = $('featureNav').getBoundingClientRect().top;
+  const step = drag.y < 56 ? -10 : drag.y > bottom - 48 ? 10 : 0;
+  if (step) window.scrollBy(0, step);
+  positionProject(drag);
+  drag.frame = requestAnimationFrame(scrollProjectDrag);
+}
+$('db').addEventListener('pointermove', event => {
+  const drag = projectDrag;
+  if (!drag || event.pointerId !== drag.pointer) return;
+  drag.y = event.clientY;
+  positionProject(drag);
+  if (Math.abs(drag.offset) > 5 && !drag.frame) drag.frame = requestAnimationFrame(scrollProjectDrag);
+});
+function finishProjectDrag(event) {
+  const drag = projectDrag;
+  if (!drag || event.pointerId !== drag.pointer) return;
+  projectDrag = null;
+  cancelAnimationFrame(drag.frame);
+  drag.row.style.translate = '';
+  drag.row.classList.remove('project-dragging');
+  drag.rows.forEach(row => row.classList.remove('project-drop-target'));
+  drag.list.classList.remove('project-drop-before');
+  if (event.type === 'pointerup' && Math.abs(drag.offset) > 5) {
+    moveProject(drag.list, drag.from, drag.to, drag.offset);
+  }
+}
+$('db').addEventListener('click', event => {
+  const filterBtn = event.target.closest('button[data-log-filter]');
+  if (filterBtn && typeof activityLogHtml === 'function') {
+    logFilter = filterBtn.dataset.logFilter;
+    logExpanded = false;
+    settings();
+    dlg.querySelector('[data-log-filter="' + logFilter + '"]')?.focus();
+    return;
+  }
+  if (event.target.closest('button[data-log-toggle]') && typeof activityLogHtml === 'function') {
+    logExpanded = !logExpanded;
+    settings();
+  }
+});
+$('db').addEventListener('pointerup', finishProjectDrag);
+$('db').addEventListener('pointercancel', finishProjectDrag);
+$('db').addEventListener('lostpointercapture', finishProjectDrag);
+$('db').addEventListener('keydown', event => {
+  const row = event.target.closest('.project-grip')?.closest('.project-sort-row');
+  if (!row || !['ArrowUp', 'ArrowDown'].includes(event.key)) return;
+  event.preventDefault();
+  const from = Array.from(row.parentElement.children).indexOf(row);
+  moveProject(row.parentElement, from, from + (event.key === 'ArrowUp' ? -1 : 1));
+});
+
+let parentTaskScroll;
 function fpParentReturn(i, j) {
-  settings();
+  refreshParentSettings(parentTaskScroll);
   const button = dlg.querySelector('[data-a="fp-parent-edit"][data-i="' + i + '"][data-j="' + j + '"]');
-  if (button) button.focus();
+  if (button) button.focus({preventScroll: true});
 }
 
 function fpParentEdit(kid, i, j) {
   const task = kid && kid.tasks[j];
   if (!task) return;
+  parentTaskScroll = window.scrollY;
   modal(kid.name + ' · 编辑每日任务',
     '<div class="fp-parent-editor"><label>任务名称<input id="fp-parent-name" type="text" maxlength="20" value="' +
     esc(task.t) + '"></label><label>任务积分<select id="fp-parent-points">' + opts() +
@@ -789,6 +1617,9 @@ function fpParentEdit(kid, i, j) {
       }
       task.t = name;
       task.p = Number(points.value);
+      if (typeof recordLog === 'function') {
+        recordLog('设置', '修改每日任务「' + name + '」（+' + task.p + '分）', kid.name);
+      }
       save();
       render();
       fpParentReturn(i, j);
@@ -805,38 +1636,112 @@ function fpParentEdit(kid, i, j) {
 
 function childSettings(i) {
   const kid = S.kids[i];
-  const reset = kid.img ? ' <button type="button" data-a="rmimg" data-i="' + i + '">用默认</button>' : '';
+  const tabs = Object.entries(parentChildViews).map(([view, label]) =>
+    '<button type="button" data-a="parent-view" data-view="' + view +
+    '" aria-pressed="' + (parentChildView === view) + '">' + label + '</button>'
+  ).join('');
+  const contents = {
+    daily: () => dailyTaskSettings(kid, i),
+    bonus: () => bonusSettings(kid, i),
+    penalties: () => bonusSettings(kid, i, true),
+    gifts: () => giftSettings(kid, i)
+  };
+  return fpParentStars(kid, i) + '<div class="parent-buttons parent-child-tabs" role="group" aria-label="宝宝设置">' +
+    tabs + '</div>' + contents[parentChildView]();
+}
+
+function giftsFor(kid) {
+  return kid.gifts ?? S.prizes.map(name => ({name, price: S.cost}));
+}
+
+function giftSettings(kid, childIndex) {
+  const row = (gift, index) => {
+    const adding = index < 0;
+    const key = 'gift-' + index;
+    const target = ' data-i="' + childIndex + '" data-j="' + index + '"';
+    return '<details name="parent-gift" class="parent-add"><summary>' +
+      (adding ? '＋ 添加礼物' : '<span class="project-title"><span class="project-name" title="' +
+        esc(gift.name) + '">' + esc(gift.name) + '</span>' +
+        ' <strong class="task-points">' + esc(gift.price) + ' 星</strong></span>') +
+      '</summary><div class="rv bonus-edit-row"><input id="' + (adding ? 'npz' : key + '-name') +
+      '" type="text" maxlength="100" aria-label="礼物名称" placeholder="礼物名称" value="' + esc(gift.name) +
+      '"><input id="' + key + '-price" type="number" required min="1" max="999" step="any" aria-label="兑换星数" value="' +
+      esc(gift.price) + '"><button type="button" data-a="gift-save"' + target + '>' +
+      (adding ? '添加' : '保存') + '</button>' +
+      (adding ? '' : '<button type="button" data-a="gift-remove"' + target + '>删除</button>') +
+      '</div></details>';
+  };
+  return sortableProjects('gifts', giftsFor(kid), item => item.name, row) +
+    row({name: '', price: S.cost}, -1);
+}
+
+function editGift(kid, index, action) {
+  if (!ready || blocked || parentChildView !== 'gifts' || kid !== S.kids[Number(parentSection)]) return;
+  const gifts = giftsFor(kid).slice();
+  if (index !== -1 && !gifts[index]) return;
+  if (action === 'gift-remove') {
+    if (index < 0) return;
+    return confirmParentDelete(gifts[index].name, () => {
+      gifts.splice(index, 1);
+      kid.gifts = gifts;
+    });
+  } else {
+    const nameInput = $(index < 0 ? 'npz' : 'gift-' + index + '-name');
+    const priceInput = $('gift-' + index + '-price');
+    const name = nameInput.value.trim();
+    const price = Number(priceInput.value);
+    if (!name) return nameInput.focus();
+    if (!Number.isFinite(price) || price < 1 || price > 999) {
+      priceInput.focus();
+      return priceInput.reportValidity();
+    }
+    if (index < 0) gifts.push({name, price});
+    else gifts[index] = {name, price};
+  }
+  kid.gifts = gifts;
+  save();
+  refreshParentSettings(window.scrollY, index < 0 ? 'npz' : 'gift-' + index + '-name');
+}
+
+function dailyTaskSettings(kid, i) {
+  const tasks = fpParentTasks(kid, i);
+  return (tasks || '<p class="parent-empty">还没有每日任务</p>') +
+    '<details class="parent-add"><summary>＋ 添加每日任务</summary><div class="rv fp-parent-add">' +
+    '<input type="text" id="nt' + i + '" aria-label="任务名称" placeholder="任务名称" maxlength="20">' +
+    '<select id="np' + i + '" aria-label="任务积分">' + opts() + '</select>' +
+    '<button type="button" data-a="at" data-i="' + i + '">添加</button></div></details>';
+}
+
+function familyProfiles() {
+  const tabs = S.kids.map((kid, i) => '<button type="button" data-a="profile-child" data-i="' +
+    i + '" aria-pressed="' + (i === parentProfileChild) + '">' + esc(kid.name) + '</button>').join('');
+  return '<div class="parent-buttons parent-child-tabs child-picker" role="group" aria-label="选择宝宝">' +
+    tabs + '</div>' + profileSettings(S.kids[parentProfileChild], parentProfileChild);
+}
+
+function profileSettings(kid, i) {
+  const photoActions = kid.img ?
+    ' <button type="button" data-a="avatar-position" data-i="' + i + '">调整位置</button>' +
+    ' <button type="button" data-a="rmimg" data-i="' + i + '">用默认</button>' : '';
   const frames = avatarFrames.map(frame =>
     '<button type="button" data-a="avatar-frame" data-i="' + i + '" data-frame="' + frame.id +
     '" aria-pressed="' + (frame.id === selectedFrame(kid).id) + '">' +
     (frame.icon ? '<span aria-hidden="true">' + frame.icon + '</span> ' : '') + frame.label + '</button>'
   ).join('');
-  return fpParentReviews(kid, i) + '<div class="rv parent-profile"><div class="parent-identity">' + avatar(kid, true) +
+  return '<div class="rv parent-profile"><div class="parent-identity">' + avatar(kid, true) +
     '<input type="text" aria-label="宝宝名字" data-nm="' + i + '" value="' + esc(kid.name) +
     '" maxlength="8" style="width:7em"></div><span><label class="fl">上传头像<input type="file" accept="image/*" data-up="' +
-    i + '" hidden></label>' + reset + '</span></div><h4>头像边框</h4>' +
-    '<div class="parent-buttons" role="group" aria-label="头像边框">' + frames + '</div>' +
-    '<h4>每日任务</h4>' + fpParentTasks(kid, i) + '<div class="rv fp-parent-add"><input type="text" id="nt' + i +
-    '" placeholder="添加每天要做的事" maxlength="20" style="flex:1;min-width:8em"><select id="np' +
-    i + '" aria-label="任务积分">' + opts() + '</select><button type="button" data-a="at" data-i="' +
-    i + '">添加</button></div>';
+    i + '" hidden></label>' + photoActions + '</span></div><h4>头像边框</h4>' +
+    '<div class="parent-buttons" role="group" aria-label="头像边框">' + frames + '</div>';
 }
 
-function giftSettings(){
- var h='';
- h+='<h4>🎁 兑换礼物 · 每件 <input aria-label="统一兑换价（积分）" type="number" id="cost" min="1" max="999" value="'+S.cost+'" style="width:4.5em"> 分</h4>';
- S.prizes.forEach(function(p,j){h+='<div class="rv"><input type="text" data-pz="'+j+'" value="'+esc(p)+'" maxlength="20" style="flex:1"><button type="button" data-a="dp" data-j="'+j+'">删除</button></div>'});
- h+='<div class="rv"><input type="text" id="npz" placeholder="添加新礼物" maxlength="20" style="flex:1"><button type="button" data-a="ap">添加</button></div>';
- return h;
-}
-function readImg(f,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement('canvas'),s=Math.min(im.width,im.height);c.width=c.height=200;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,200,200);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(f)}
 $('db').onclick=function(ev){
  var b=ev.target.closest('button[data-a]');if(!b)return;var a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j,k=S.kids[i];
  if(a==='parent-section'){
    parentSection=b.dataset.section;
    dlg.querySelector('form').scrollTop=0;
    settings();
-   dlg.querySelector('[data-section="'+parentSection+'"]').focus();
+   dlg.querySelector('[data-section="'+parentSection+'"]')?.focus();
    return;
  }
  if(a==='avatar-frame'){
@@ -846,28 +1751,44 @@ $('db').onclick=function(ev){
    dlg.querySelector('[data-frame="'+k.avatarFrame+'"]').focus();
    return;
  }
+ if(a==='parent-view'){
+   parentChildView=b.dataset.view;
+   settings();
+   dlg.querySelector('[data-view="'+parentChildView+'"]')?.focus();
+   return;
+ }
+ if(a==='star-plus'||a==='star-minus'){fpAdjustStars(k,i,a==='star-plus'?1:-1,a);return}
+ if(a==='profile-child'&&k&&parentSection==='profile'){
+   parentProfileChild=i;
+   settings();
+   dlg.querySelector('[data-a="profile-child"][data-i="'+i+'"]')?.focus();
+   return;
+ }
+ if(a==='gift-save'||a==='gift-remove'){editGift(k,j,a);return}
  if(a==='fp-parent-edit'){fpParentEdit(k,i,j);return}
  if(a==='fp-parent-back'){fpParentReturn(i,j);return}
- if(a==='ok'||a==='no'){
-   if(!k || !k.e[j] || k.e[j].s!=='wait')return;
-   k.e[j].s=a;
+ if(a==='avatar-cancel'){settings();return}
+ if(a==='avatar-position'&&k?.img){editAvatarPosition(k,k.img,avatarPosition(k));return}
+ if(a==='dt'&&k?.tasks[j]){
+   confirmParentDelete(k.tasks[j].t,()=>k.tasks.splice(j,1));
+   return;
  }
- else if(a==='rmimg')k.img='';
- else if(a==='dt')k.tasks.splice(j,1);
- else if(a==='at'){var v=$('nt'+i).value.trim();if(!v)return;k.tasks.push({id:Date.now(),t:v,p:+$('np'+i).value})}
- else if(a==='dp')S.prizes.splice(j,1);
- else if(a==='ap'){var z=$('npz').value.trim();if(!z)return;S.prizes.push(z)}
- else if(a==='bonus-menu'){$('bBonus').onclick();return}
- else if(a==='bonus-kid'){showBonusDay(i);return}
+ if(a==='rmimg'&&k?.img){
+   confirmParentDelete('当前头像',()=>{k.img='';delete k.avatarPosition});
+   return;
+ }
+ if(a==='at'){var v=$('nt'+i).value.trim();if(!v)return;k.tasks.push({id:Date.now(),t:v,p:+$('np'+i).value})}
+ else if(a==='bonus-menu'){showBonusDay();return}
+ else if(a==='bonus-child'){selectBonusChild(i);return}
+ else if(a==='bonus-edit'){editBonus(k,i,j,b.dataset.mode,b.dataset.penalty==='true');return}
  else if(a==='submit-bonus'){submitBonus(Number(b.dataset.bonus),i,b.dataset.day);return}
  else return;
- save();render();settings()};
+ save();render();refreshParentSettings(window.scrollY,'nt'+i)};
 $('db').onchange=function(ev){var t=ev.target;
  if(t.dataset.nm!==undefined){var kid=S.kids[+t.dataset.nm];kid.name=t.value.trim()||'宝贝';
-  dlg.querySelector('[data-section="'+t.dataset.nm+'"]').textContent=fpParentTab(kid);save();render()}
- else if(t.dataset.pz!==undefined){S.prizes[+t.dataset.pz]=t.value.trim()||'神秘礼物';save()}
- else if(t.id==='cost'){S.cost=Math.max(1,+t.value||10);save()}
- else if(t.dataset.up!==undefined&&t.files[0]){var i=+t.dataset.up;readImg(t.files[0],function(u){S.kids[i].img=u;save();render();if(dlg.open&&$('dt').textContent==='⚙️ 家长设置'&&parentSection===String(i))settings()})}};
+  dlg.querySelector('[data-section="'+t.dataset.nm+'"]').textContent=kid.name;
+  dlg.querySelector('[data-a="profile-child"][data-i="'+t.dataset.nm+'"]').textContent=kid.name;save();render()}
+ else if(t.dataset.up!==undefined&&t.files[0])uploadAvatar(t)};
 /* FamilyPoints gift shop */
 (() => {
   let selected = -1;
@@ -896,26 +1817,32 @@ $('db').onchange=function(ev){var t=ev.target;
     const balance = kid && bal(kid);
     const buttons = S.kids.map((child, i) => shopButton('child', i, esc(child.name),
       ' aria-pressed="' + (i === selected) + '"')).join('');
-    const gifts = S.prizes.map((name, i) => '<li class="rv"><span>' + esc(name) +
-      '</span>' + shopButton('gift', i, '兑换', !kid || balance < S.cost ? ' disabled' : '') + '</li>');
+    const gifts = kid ? giftsFor(kid).map(({name, price}, i) => {
+      const shortfall = balance < price ? '<small>还差 ' + points(price - balance) + ' 分</small>' : '';
+      return '<li class="rv"><div><div class="project-title"><strong class="project-name" title="' +
+        esc(name) + '">' + esc(name) + '</strong> <span class="task-points">' +
+        esc(price) + ' 星</span></div>' + shortfall + '</div>' +
+        shopButton('gift', i, '兑换', shortfall ? ' disabled' : '') + '</li>';
+    }) : [];
     let body = '<h4>选择宝宝</h4><div class="parent-buttons" role="group" aria-label="选择兑换的宝宝">' +
       buttons + '</div>';
-    if (kid) body += '<p>' + esc(kid.name) + '的余额 <b>' + points(balance) + ' 分</b>' +
-      (S.prizes.length && balance < S.cost ? '，还差 ' + points(S.cost - balance) + ' 分可兑换' : '') + '。</p>';
-    body += '<h4>礼物 · 每件 ' + esc(S.cost) + ' 分</h4>' +
-      (gifts.length ? '<ul class="shop-gifts">' + gifts.join('') + '</ul>' : '<p>家长还没添加礼物。</p>');
-    if (kid) body += history(kid);
+    if (kid) {
+      body += '<p>' + esc(kid.name) + '的余额 <b>' + points(balance) + ' 星</b></p><h4>礼物</h4>' +
+        (gifts.length ? '<ul class="shop-gifts">' + gifts.join('') + '</ul>' : '<p>家长还没添加礼物。</p>') +
+        history(kid);
+    }
     modal('🛒 兑换商店', (note ? '<p role="status">' + esc(note) + '</p>' : '') + body, false);
   }
 
   function chooseGift(index) {
     const kid = S.kids[selected];
-    const gift = S.prizes[index];
-    if (!kid || gift === undefined || pending || reloadMessage || blocked || !ready) return;
-    const price = S.cost;
+    if (!kid || pending || reloadMessage || blocked || !ready) return;
+    const offer = giftsFor(kid)[index];
+    if (!offer) return;
+    const {name: gift, price} = offer;
     const balance = bal(kid);
     if (balance < price) return showShop();
-    const order = { child: selected, index, kid, gift, price, balance, version };
+    const order = { child: selected, index, kid, gift, price, balance, version, week: starWeek() };
     modal('确认兑换', '<p>' + esc(kid.name) + '要领取「' + esc(gift) + '」吗？</p><p>将扣除 <b>' +
       price + ' 分</b>，余额从 ' + points(balance) + ' 分变为 <b>' + points(balance - price) +
       ' 分</b>。</p>' + shopButton('back', '', '返回商店'), '确认扣除 ' + price + ' 分并兑换', () => {
@@ -930,8 +1857,10 @@ $('db').onchange=function(ev){var t=ev.target;
   async function redeem(order) {
     if (pending || blocked || !ready || reloadMessage) return;
     if (saving || queued) return showShop('正在保存之前的修改，请稍后再选择礼物。');
-    if (S.kids[order.child] !== order.kid || S.prizes[order.index] !== order.gift ||
-        version !== order.version || S.cost !== order.price || bal(order.kid) !== order.balance) {
+    const offer = giftsFor(order.kid)[order.index];
+    if (S.kids[order.child] !== order.kid || offer?.name !== order.gift ||
+        version !== order.version || offer.price !== order.price || bal(order.kid) !== order.balance ||
+        order.week !== starWeek()) {
       return showShop('余额或礼物已更新，请重新确认。');
     }
     // The ledger entry doubles as the receipt. A single versioned write commits both.
@@ -940,8 +1869,12 @@ $('db').onchange=function(ev){var t=ev.target;
       redeemedAt: now.toISOString(), d: ds(now), tid: -10000, t: '兑换：' + order.gift, p: -order.price, s: 'ok' };
     const draft = JSON.parse(JSON.stringify(S));
     draft.kids[order.child].e.push(entry);
+    if (typeof recordLog === 'function') {
+      recordLog('兑换', '兑换「' + order.gift + '」', order.kid.name, -order.price, draft);
+    }
     pending = saving = true;
     $('dcancel').disabled = true;
+    $('featureNav').inert = true;
     modal('正在兑换', '<p role="status">正在保存领取记录…</p>', false);
     try {
       const response = await fetch('/api/state', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -953,23 +1886,25 @@ $('db').onchange=function(ev){var t=ev.target;
       if (result.version !== order.version + 1) throw new Error('请刷新核对本次领取记录。');
       version = result.version;
       order.kid.e.push(entry);
+      if (typeof recordLog === 'function') {
+        recordLog('兑换', '兑换「' + order.gift + '」', order.kid.name, -order.price);
+      }
       cache();
     } catch {
       reloadMessage ||= '未收到保存结果。请刷新核对领取记录，以免重复扣分。';
     } finally {
       pending = saving = false;
       $('dcancel').disabled = false;
+      $('featureNav').inert = false;
       if (queued && !blocked) flush();
     }
     if (reloadMessage) return showShop();
     render();
-    modal('兑换成功', '<p>' + esc(order.kid.name) + '已领取「' + esc(order.gift) +
-      '」，扣除 ' + order.price + ' 分，余额 ' + points(bal(order.kid)) + ' 分。</p>' +
-      shopButton('back', '', '查看领取记录'), false);
+    closeFeaturePanel();
+    status('兑换成功，已领取「' + order.gift + '」');
   }
 
   $('bShop').onclick = () => { selected = -1; showShop(); };
-  dlg.addEventListener('cancel', event => { if (pending) event.preventDefault(); });
   $('db').addEventListener('click', event => {
     const button = event.target.closest('button[data-shop-child],button[data-shop-gift],button[data-shop-back],button[data-shop-reload]');
     if (!button || button.disabled || pending) return;
@@ -997,7 +1932,8 @@ $('bRank').onclick=function(){ /* fp-rank-dialog */
   const children = S.kids.map(function (kid) {
     let earned = 0, previous = 0, lifetime = 0;
     for (const entry of kid.e || []) {
-      if (!entry || entry.s !== 'ok' || entry.kind === 'redemption' || typeof entry.d !== 'string') continue;
+      if (!entry || !starEarned(entry) || entry.kind === 'redemption' ||
+          entry.kind === 'star-adjustment' || typeof entry.d !== 'string') continue;
       const points = Number(entry.p);
       if (!Number.isFinite(points) || points <= 0 || entry.d > monthEnd) continue;
       lifetime += points;
@@ -1044,8 +1980,8 @@ $('bRank').onclick=function(){ /* fp-rank-dialog */
     milestone(child.lifetime) + '</p></div>'
   ).join('');
   const empty = ordered.some(child => child.earned > 0) ? '' :
-    '<p class="fp-rank-note">这个月还没有审核通过的获分记录。</p>';
-  modal('🏆 ' + month + ' 排行', '<p class="fp-rank-note">按审核通过的任务和额外积分排名，兑换消费不扣排行分。</p>' +
+    '<p class="fp-rank-note">这个月还没有获分记录。</p>';
+  modal('🏆 ' + month + ' 排行', '<p class="fp-rank-note">按任务和额外积分的获分排名，兑换消费不扣排行分。</p>' +
     '<ol class="fp-rank-list">' + ranking + '</ol>' + empty +
     '<h4>个人进步与成长里程碑</h4>' + progress, false);
 };
@@ -1054,72 +1990,139 @@ const bonusActivities = new Map([
   [-4, '做运动'], [-5, '百词斩'], [-6, '小帮手']
 ]);
 
-const bonusPictures = new Map([
-  [-1, '🧹'], [-2, '🧮'], [-3, '🔤'],
-  [-4, '⚽'], [-5, '📚'], [-6, '🤝']
-]);
+function kidBonus(kid) {
+  return kid.bonus ?? Array.from(bonusActivities, ([id, name]) => ({id, name, points: 1}));
+}
 
-$('bBonus').onclick = function () {
-  const choices = S.kids.map((kid, i) =>
-    '<button type="button" data-a="bonus-kid" data-i="' + i + '">' +
-    esc(kid.name) + '</button>'
-  ).join('');
-  modal('额外积分 · 选择宝宝', '<div class="fp-bonus-choices">' + choices + '</div>', false);
-};
-
-function bonusCard(kid, index, day, id, name) {
-  const entry = ent(kid, day, id);
-  const approved = entry && entry.s === 'ok';
-  const retry = entry && entry.s === 'no';
-  const pending = entry && !approved && !retry;
-  const status = approved ? '已加 1 分' : pending ? '待家长审核' : retry ? '未通过 · 可以再试' : '未提交';
-  const action = approved || pending ? '' :
+function bonusCard(kid, index, day, item) {
+  const entry = ent(kid, day, item.id);
+  const name = entry ? entry.t.replace(/^(额外积分|惩罚)[：:]/, '') : item.name;
+  const points = entry?.p ?? item.points;
+  const penalty = points < 0;
+  const action = entry && starEarned(entry) ? '<small>' + (penalty ? '已扣星' : '已到账') + '</small>' :
     '<button type="button" data-a="submit-bonus" data-i="' + index + '" data-day="' + day +
-    '" data-bonus="' + id + '" aria-label="' + esc(name) + '，' + (retry ? '重新提交' : '做完了，提交') + '">' +
-    (retry ? '重新提交' : '做完了，提交') + '</button>';
-  return '<li class="fp-bonus-card"><span class="fp-bonus-picture" aria-hidden="true">' +
-    bonusPictures.get(id) + '</span><div><strong>' + esc(name) + '</strong><small>' +
-    status + '</small></div>' + action + '</li>';
+    '" data-bonus="' + item.id + '">' + (penalty ? '扣星' : entry?.s === 'no' ? '重试' : '提交') + '</button>';
+  return '<li class="fp-bonus-card"><div class="project-title"><span class="project-name" title="' +
+    esc(name) + '"><strong>' + esc(name) +
+    '</strong></span> <span class="task-points' + (penalty ? ' penalty-points' : '') + '">' +
+    (penalty ? '' : '+') + esc(points) + '分</span></div>' + action + '</li>';
 }
 
 let bonusDayTimer;
-function showBonusDay(index, feedback) {
-  const kid = S.kids[index];
-  if (!kid) return;
+let bonusChild = 0;
+function showBonusDay() {
   const now = new Date();
   const day = ds(now);
-  const cards = Array.from(bonusActivities, ([id, name]) => bonusCard(kid, index, day, id, name)).join('');
-  const intro = '<div class="fp-bonus-heading"><span>今天 · ' + (now.getMonth() + 1) + '月' +
-    now.getDate() + '日</span><button type="button" data-a="bonus-menu">换个宝宝</button></div>';
-  modal(kid.name + '的额外积分', intro + '<p class="fp-bonus-note" role="status">' +
-    esc(feedback || '每项每天 1 分，家长通过后就能拿到。') +
-    '</p><ul class="fp-bonus-list" data-bonus-kid="' + index + '">' + cards + '</ul>', false);
-
+  const kid = S.kids[bonusChild];
+  const tabs = S.kids.map((child, index) =>
+    '<button type="button" data-a="bonus-child" data-i="' + index +
+    '" aria-pressed="' + (index === bonusChild) + '">' + esc(child.name) + '</button>').join('');
+  const cards = kidBonus(kid).map(item => bonusCard(kid, bonusChild, day, item)).join('');
+  const penalties = (kid.penalties ?? []).map(item => bonusCard(kid, bonusChild, day, item)).join('');
+  modal('额外积分', '<div class="bonus-page"><div class="parent-buttons parent-child-tabs child-picker" role="group" aria-label="选择宝宝">' +
+    tabs + '</div>' + (cards ? '<ul class="fp-bonus-list">' + cards + '</ul>' : '<p>暂无额外积分</p>') +
+    (penalties ? '<h5>惩罚</h5><ul class="fp-bonus-list penalty-list">' + penalties + '</ul>' : '') +
+    '</div>', false);
   clearTimeout(bonusDayTimer);
   const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  bonusDayTimer = setTimeout(function () {
-    if (dlg.open && $('db').querySelector('.fp-bonus-list[data-bonus-kid="' + index + '"]')) {
-      showBonusDay(index);
-    }
+  bonusDayTimer = setTimeout(() => {
+    if (dlg.open && $('db').querySelector('.bonus-page')) showBonusDay();
   }, midnight - now);
 }
+$('bBonus').onclick = () => {
+  bonusChild = selectedChild;
+  showBonusDay();
+};
 
-function submitBonus(id, index, shownDay) {
-  const activity = bonusActivities.get(id);
+function selectBonusChild(index) {
+  if (!S.kids[index]) return;
+  bonusChild = index;
+  showBonusDay();
+  dlg.querySelector('[data-a="bonus-child"][data-i="' + index + '"]')?.focus();
+}
+
+function submitBonus(id, index, shownDay, confirmed = false) {
+  if (!ready || blocked) return;
   const kid = S.kids[index];
-  if (!activity || !kid) return;
+  const item = kid && [...kidBonus(kid), ...(kid.penalties ?? [])].find(task => task.id === id);
+  if (!item) return;
   const today = ds(new Date());
-  if (shownDay !== today) {
-    showBonusDay(index, '新的一天到了，看看今天做了什么吧！');
+  if (shownDay !== today) return showBonusDay();
+  const entry = ent(kid, today, id);
+  if (entry && starEarned(entry)) return;
+  const points = entry?.p ?? item.points;
+  if (points < 0 && !confirmed) {
+    modal('确认扣星', '<p>给「' + esc(kid.name) + '」记录「' + esc(item.name) + '」，扣除 ' +
+      Math.abs(points) + ' 星？</p><button type="button" data-a="bonus-menu">取消</button>', '确认扣星', () => {
+      submitBonus(id, index, shownDay, true);
+      return false;
+    });
     return;
   }
-  const entry = ent(kid, today, id);
-  if (entry && entry.s !== 'no') return;
-  if (entry) entry.s = 'wait';
-  else kid.e.push({ d: today, tid: id, t: '额外积分：' + activity, p: 1, s: 'wait' });
+  const credit = {s: 'ok', creditedOn: starDate()};
+  if (entry) Object.assign(entry, credit);
+  else kid.e.push({d: today, tid: id, t: (points < 0 ? '惩罚：' : '额外积分：') + item.name, p: points, ...credit});
+  if (typeof recordLog === 'function') {
+    recordLog(points < 0 ? '惩罚' : '额外积分', (points < 0 ? '记录「' : '完成「') + item.name + '」', kid.name, points);
+  }
   save();
   render();
-  showBonusDay(index, '记下啦！「' + activity + '」已提交，等家长来看看。');
+  closeFeaturePanel();
+}
+
+function bonusSettings(kid, index, penalty = false) {
+  const row = (item, position) => {
+    const key = (penalty ? 'penalty-' : 'bonus-') + index + '-' + position;
+    const target = ' data-a="bonus-edit" data-i="' + index + '" data-j="' + position + '" data-penalty="' + penalty + '"';
+    const title = position < 0 ? (penalty ? '＋ 添加惩罚项目' : '＋ 添加额外积分项目') :
+      '<span class="project-title"><span class="project-name" title="' + esc(item.name) + '">' +
+      esc(item.name) + '</span> <strong class="task-points">' + (penalty ? '' : '+') + item.points + '分</strong></span>';
+    return '<details name="parent-bonus" class="parent-add"><summary>' + title +
+      '</summary><div class="rv bonus-edit-row"><input id="' + key + '-name" type="text" maxlength="30" ' +
+      'aria-label="项目名称" placeholder="项目名称" value="' + esc(item.name) + '">' +
+      '<input id="' + key + '-points" type="number" required aria-label="' + (penalty ? '负积分' : '积分') +
+      '" min="' + (penalty ? '-999' : '1') + '" max="' + (penalty ? '-1' : '999') + '" value="' + item.points + '">' +
+      '<button type="button"' + target + ' data-mode="save">' + (position < 0 ? '添加' : '保存') + '</button>' +
+      (position < 0 ? '' : '<button type="button"' + target + ' data-mode="remove">删除</button>') + '</div></details>';
+  };
+  return sortableProjects(penalty ? 'penalties' : 'bonus',
+    penalty ? kid.penalties ?? [] : kidBonus(kid), item => item.name, row) +
+    row({name: '', points: penalty ? -1 : 1}, -1);
+}
+
+function editBonus(kid, index, position, mode, penalty) {
+  if (!ready || blocked || !kid || parentSection !== String(index)) return;
+  const keyName = penalty ? 'penalties' : 'bonus';
+  const items = (penalty ? kid.penalties ?? [] : kidBonus(kid)).slice();
+  if (position !== -1 && !items[position]) return;
+  if (mode === 'remove') {
+    if (position < 0) return;
+    const removedName = items[position].name;
+    return confirmParentDelete(removedName, () => {
+      items.splice(position, 1);
+      kid[keyName] = items;
+      if (typeof recordLog === 'function') {
+        recordLog('设置', '删除' + (penalty ? '惩罚' : '额外积分') + '「' + removedName + '」', kid.name);
+      }
+    });
+  } else {
+    const key = (penalty ? 'penalty-' : 'bonus-') + index + '-' + position;
+    const nameInput = $(key + '-name');
+    const pointsInput = $(key + '-points');
+    const name = nameInput.value.trim();
+    const points = Number(pointsInput.value);
+    if (!name) return nameInput.focus();
+    if (!pointsInput.reportValidity()) return;
+    if (position < 0) {
+      const lowest = [...kidBonus(kid), ...(kid.penalties ?? []), ...kid.e.map(entry => ({id: entry.tid}))]
+        .reduce((id, item) => Math.min(id, item.id), -6);
+      const id = lowest === -9999 ? -10001 : lowest - 1;
+      items.push({id, name, points});
+    } else items[position] = {...items[position], name, points};
+  }
+  kid[keyName] = items;
+  save();
+  refreshParentSettings(window.scrollY, (penalty ? 'penalty-' : 'bonus-') + index + '-' + position + '-name');
 }
 
 boot()})();

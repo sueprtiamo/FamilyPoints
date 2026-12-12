@@ -20,16 +20,6 @@ STATE = {
 }
 
 
-def confirm_close_access(page):
-    assert page.locator("#dcancel").evaluate("""button => {
-      const rect = button.getBoundingClientRect();
-      const dialog = button.closest('dialog').getBoundingClientRect();
-      return rect.width >= 44 && rect.height >= 44 && rect.top >= 0 &&
-        rect.left >= 0 && rect.right <= innerWidth && rect.bottom <= dialog.top &&
-        document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === button;
-    }""")
-
-
 def check_layout(browser, html, width, height, touch):
     context = browser.new_context(
         viewport={"width": width, "height": height}, is_mobile=touch, has_touch=touch,
@@ -67,23 +57,28 @@ def check_layout(browser, html, width, height, touch):
 
         page.locator("#bShop").click()
         page.locator("#dlg[open]").wait_for()
-        confirm_close_access(page)
-        form = page.locator("#dlg > form")
-        assert form.evaluate("f => { f.scrollTop = f.scrollHeight; return f.scrollTop > 0 }")
-        confirm_close_access(page)
+        assert page.locator("#dlg:modal").count() == 0
+        assert not page.locator("#planner").is_visible()
+        assert page.locator("#featureNav").is_visible()
+        assert page.locator("#featureNav").evaluate("(nav) => getComputedStyle(nav).position === 'fixed'")
+        page.locator("#bBonus").click()
+        assert page.locator(".bonus-page").is_visible()
         if touch:
             page.set_viewport_size({"width": height, "height": width})
-            confirm_close_access(page)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.locator("#dcancel").click()
         assert not page.locator("#dlg").is_visible()
+        assert page.locator("#planner").is_visible()
 
         page.locator("#bParent").focus()
         page.keyboard.press("Space")
+        assert page.locator("#dlg:modal").is_visible()
         page.keyboard.press("Tab")
         focused = page.locator("#dlg :focus-visible")
         assert focused.count() == 1 and focused.evaluate("e => getComputedStyle(e).outlineStyle != 'none'")
         page.keyboard.press("Escape")
         assert not page.locator("#dlg").is_visible()
+        assert page.locator("#planner").is_visible()
         assert page.evaluate("document.activeElement.id") == "bParent"
     finally:
         context.close()

@@ -40,12 +40,14 @@ async function main() {
     const days = page.locator('#cards button');
     const firstTask = page.locator('[data-child="0"][data-tid="1"]');
     const secondTask = page.locator('[data-child="1"][data-tid="1"]');
-    await secondTask.waitFor();
+    await firstTask.waitFor();
     assert.equal(await days.count(), 29);
     assert.equal(await days.first().getAttribute('data-day'), '2024-02-01');
     assert.equal(await days.last().getAttribute('data-day'), '2024-02-29');
     assert(await firstTask.isChecked() && await firstTask.isDisabled());
     assert.equal(await page.locator('.point-profile .frame-sun').count(), 1);
+    await page.locator('#childSummary1').click();
+    assert.equal(await firstTask.count(), 0);
     await days.last().click();
     assert(await secondTask.isDisabled());
     await page.locator('#prev').click();
@@ -55,9 +57,22 @@ async function main() {
     await Promise.all([page.waitForResponse(response => response.url().endsWith('/api/state') &&
       response.request().method() === 'POST'), secondTask.check()]);
     assert.deepEqual(saves.at(-1).kids[0], first);
-    assert.deepEqual(saves.at(-1).kids[1].e, [{d: date, tid: 1, t: second.tasks[0].t, p: 2, s: 'wait'}]);
+    assert.deepEqual(saves.at(-1).kids[1].e, [{d: date, tid: 1, t: second.tasks[0].t, p: 2, s: 'ok', creditedOn: date, directTask: true}]);
+    assert.match(await page.locator('#childSummary1').innerText(), /⭐ 2/);
     await secondTask.uncheck();
     assert.equal(await secondTask.isChecked(), false);
+    assert.match(await page.locator('#childSummary1').innerText(), /⭐ 0/);
+    await secondTask.check();
+    await page.clock.setFixedTime(new Date('2024-02-16T12:00:00+08:00'));
+    await page.waitForFunction(() => document.querySelector('#cards [aria-current="date"]').dataset.day === '2024-02-16');
+    assert.match(await page.locator('#childSummary1').innerText(), /⭐ 2/);
+    await page.clock.setFixedTime(new Date('2024-02-18T23:59:59+08:00'));
+    await page.waitForFunction(() => document.querySelector('#cards [aria-current="date"]').dataset.day === '2024-02-18');
+    assert.match(await page.locator('#childSummary0').innerText(), /⭐ 7/);
+    const writes = saves.length;
+    await page.clock.setFixedTime(new Date('2024-02-19T00:00:00+08:00'));
+    await page.waitForFunction(() => document.querySelector('#childSummary0 strong').textContent.endsWith(' 0'));
+    assert.equal(saves.length, writes);
     console.log('PASS: calendar selection, leap month, future dates, check-in and withdrawal');
   } finally {
     await browser.close();

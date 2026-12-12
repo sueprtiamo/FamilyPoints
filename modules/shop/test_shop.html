@@ -18,16 +18,16 @@ const text = (frame, selector = '#db') => el(frame, selector).textContent;
 const state = () => fetch('/api/state').then(r => r.json());
 const child = (frame, i) => click(frame, '[data-shop-child="' + i + '"]');
 const choose = frame => click(frame, '[data-shop-gift="0"]');
-const ready = frame => until(() => el(frame, 'main') && !el(frame, 'main').inert, 'homepage not ready');
+const ready = frame => until(() => el(frame, '#planner') && !el(frame, '#planner').inert, 'homepage not ready');
 
 async function run() {
   const [a, b] = document.querySelectorAll('iframe');
   await Promise.all([ready(a), ready(b)]);
   for (const frame of [a, b]) {
     click(frame, '#bShop');
-    check(el(frame, '[data-shop-gift]').disabled, 'must select a child');
+    check(!el(frame, '[data-shop-gift]'), 'must select a child');
     child(frame, 1);
-    check(text(frame).includes('还差 9 分') && el(frame, '[data-shop-gift]').disabled, 'pending points cannot pay');
+    check(text(frame).includes('还差 9 分') && el(frame, '[data-shop-gift]').disabled, 'older stars cannot pay');
     child(frame, 0);
     choose(frame);
     check(text(frame).includes('贴纸<一张>') && text(frame).includes('从 12 分变为 2 分'), 'confirm gift and price');
@@ -38,11 +38,13 @@ async function run() {
   click(a, '#dok');
   click(a, '#dok');
   click(b, '#dok');
-  await until(() => [a, b].every(frame => ['兑换成功', '请核对兑换记录'].includes(text(frame, '#dt'))), 'race did not finish');
-  const winner = [a, b].find(frame => text(frame, '#dt') === '兑换成功');
+  const redeemed = frame => !el(frame, '#dlg').open && text(frame, '#syncStatus').includes('兑换成功');
+  await until(() => [a, b].every(frame => redeemed(frame) || text(frame, '#dt') === '请核对兑换记录'), 'race did not finish');
+  const winner = [a, b].find(redeemed);
   const loser = [a, b].find(frame => text(frame).includes('本次未扣分'));
   check(winner && loser, 'two concurrent orders must produce exactly one success and one conflict');
-  click(winner, '[data-shop-back]');
+  click(winner, '#bShop');
+  child(winner, 0);
   check(text(winner).includes('还差 8 分') && text(winner).includes('-10 分'), 'balance and receipt after payment');
   const data = await state();
   check(data.version === 2, 'double confirmation or race created an extra charge');
@@ -75,7 +77,7 @@ async function run() {
   await ready(loser);
   click(loser, '#bShop');
   child(loser, 0);
-  check(text(loser).includes('余额 0 分') && text(loser).includes('-2 分') && text(loser).includes('-10 分'), 'durable receipt after lost acknowledgement');
+  check(text(loser).includes('余额 0 星') && text(loser).includes('-2 分') && text(loser).includes('-10 分'), 'durable receipt after lost acknowledgement');
 }
 window.addEventListener('load', () => run().then(() => 'ok', error => String(error.stack || error)).then(result =>
   fetch('/report', {method: 'POST', body: JSON.stringify(result)})));

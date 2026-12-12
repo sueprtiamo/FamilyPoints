@@ -5,8 +5,12 @@ from http.cookies import SimpleCookie
 DB = os.environ.get('FP_DB', '/var/lib/familypoints/state.sqlite3')
 PUBLIC = os.environ.get('FP_PUBLIC', '0') == '1'
 def connect():
-    return sqlite3.connect(DB, timeout=10)
+    db = sqlite3.connect(DB, timeout=10)
+    db.execute('PRAGMA busy_timeout=10000')
+    return db
 with connect() as db:
+    db.execute('PRAGMA journal_mode=WAL')
+    db.execute('PRAGMA synchronous=NORMAL')
     db.executescript('CREATE TABLE IF NOT EXISTS state(id INTEGER PRIMARY KEY, version INTEGER, body TEXT); CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, expires REAL); CREATE TABLE IF NOT EXISTS attempts(ip TEXT PRIMARY KEY, start REAL, count INTEGER); CREATE TABLE IF NOT EXISTS history(version INTEGER PRIMARY KEY, body TEXT, saved REAL);')
 class Handler(BaseHTTPRequestHandler):
     def reply(self, code, data, cookie=None):
@@ -65,7 +69,9 @@ class Handler(BaseHTTPRequestHandler):
         with connect() as db:
             db.execute('BEGIN IMMEDIATE'); row=db.execute('SELECT version,body FROM state WHERE id=1').fetchone(); version=row[0] if row else 0
             if data.get('version')!=version: return self.reply(409,{'error':'conflict'})
-            if row: db.execute('INSERT OR REPLACE INTO history VALUES(?,?,?)',(version,row[1],time.time()))
+            if row:
+                db.execute('INSERT OR REPLACE INTO history VALUES(?,?,?)',(version,row[1],time.time()))
+                db.execute('DELETE FROM history WHERE version < ?',(version - 99,))
             db.execute('INSERT OR REPLACE INTO state VALUES(1,?,?)',(version+1,json.dumps(s,ensure_ascii=False)))
         self.reply(200,{'version':version+1})
 if __name__=='__main__': ThreadingHTTPServer((os.environ.get('FP_BIND','172.18.0.1'),int(os.environ.get('FP_PORT','8766'))),Handler).serve_forever()

@@ -11,7 +11,8 @@ $('bRank').onclick=function(){ /* fp-rank-dialog */
   const children = S.kids.map(function (kid) {
     let earned = 0, previous = 0, lifetime = 0;
     for (const entry of kid.e || []) {
-      if (!entry || entry.s !== 'ok' || entry.kind === 'redemption' || typeof entry.d !== 'string') continue;
+      if (!entry || !starEarned(entry) || entry.kind === 'redemption' ||
+          entry.kind === 'star-adjustment' || typeof entry.d !== 'string') continue;
       const points = Number(entry.p);
       if (!Number.isFinite(points) || points <= 0 || entry.d > monthEnd) continue;
       lifetime += points;
@@ -58,8 +59,8 @@ $('bRank').onclick=function(){ /* fp-rank-dialog */
     milestone(child.lifetime) + '</p></div>'
   ).join('');
   const empty = ordered.some(child => child.earned > 0) ? '' :
-    '<p class="fp-rank-note">这个月还没有审核通过的获分记录。</p>';
-  modal('🏆 ' + month + ' 排行', '<p class="fp-rank-note">按审核通过的任务和额外积分排名，兑换消费不扣排行分。</p>' +
+    '<p class="fp-rank-note">这个月还没有获分记录。</p>';
+  modal('🏆 ' + month + ' 排行', '<p class="fp-rank-note">按任务和额外积分的获分排名，兑换消费不扣排行分。</p>' +
     '<ol class="fp-rank-list">' + ranking + '</ol>' + empty +
     '<h4>个人进步与成长里程碑</h4>' + progress, false);
 };

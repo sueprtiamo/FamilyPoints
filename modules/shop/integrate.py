@@ -12,8 +12,6 @@ OLD_HANDLER = """$('bShop').onclick=function(){
 def apply(html: str) -> str:
     if "/* FamilyPoints gift shop */" in html:
         return html
-    label = '🎁 抽奖礼物 · 每次 <input type="number" id="cost"'
-    if html.count(OLD_HANDLER) != 1 or html.count(label) != 1:
-        raise ValueError("Cannot locate the original gift shop or its parent price field")
-    html = html.replace(label, '🎁 兑换礼物 · 每件 <input aria-label="统一兑换价（积分）" type="number" id="cost"')
+    if html.count(OLD_HANDLER) != 1:
+        raise ValueError("Cannot locate the original gift shop")
     return html.replace(OLD_HANDLER, (MODULE / "shop.js").read_text(encoding="utf-8"))

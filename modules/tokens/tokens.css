@@ -1,0 +1,54 @@
+/* Posy Laurel design tokens (source: DESIGN.md). Single source of truth for colour, type, radius, spacing, shadow. */
+:root {
+  color-scheme: light;
+  /* colour */
+  --pl-canvas: #f4f3f6;
+  --pl-surface: #ffffff;
+  --pl-ink: #1f1d24;
+  --pl-secondary: #6f6c78;
+  --pl-tertiary: #a9a6b2;
+  --pl-hairline: #e7e5ec;
+  --pl-coral: #ff8796;
+  --pl-coral-deep: #f4667a;
+  --pl-coral-soft: #ffe4e8;
+  --pl-laurel: #ffc6ce;
+  --pl-ribbon: #f0525c;
+  --pl-lilac: #d9d0f3;
+  --pl-lilac-soft: #efebfa;
+  --pl-plum: #4b4066;
+  --pl-sunny: #ffc53d;
+  --pl-sunny-soft: #fff1cc;
+  --pl-sunny-ink: #b07a00;
+  --pl-shadow: 0 6px 16px color-mix(in srgb, var(--pl-plum) 5%, transparent);
+  --pl-shadow-tab: 0 -6px 20px color-mix(in srgb, var(--pl-plum) 6%, transparent);
+  /* type */
+  --pl-font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --pl-fs-display: clamp(26px, 7vw, 33px);
+  --pl-fs-figure-small: 44px;
+  --pl-fs-title: 28px;
+  --pl-fs-section: 20px;
+  --pl-fs-row: 16px;
+  --pl-fs-button: 17px;
+  --pl-fs-body: 15px;
+  --pl-fs-meta: 13px;
+  --pl-fs-kicker: 12px;
+  --pl-fs-tab: 12px;
+  /* shape & spacing */
+  --pl-r-button: 18px; --pl-r-chip: 18px; --pl-r-tile: 24px; --pl-r-card: 28px; --pl-r-hero: 32px; --pl-r-sheet: 38px; --pl-r-tab: 30px; --pl-r-capsule: 9999px;
+  --pl-margin: 20px; --pl-card-padding: 18px; --pl-card-gap: 12px; --pl-section-gap: 18px;
+  --pl-button-h: 56px; --pl-tab-h: 72px;
+
+  /* map onto the variables existing modules already read */
+  --page-bg: var(--pl-canvas);
+  --page-fg: var(--pl-ink);
+  --page-muted: var(--pl-secondary);
+  --ink: var(--pl-ink);
+  --ui-surface: var(--pl-surface);
+  --ui-line: var(--pl-hairline);
+  --cream: var(--pl-sunny-soft);
+  --red: var(--pl-coral-deep);
+  --accent: var(--pl-coral);
+  --accent-text: var(--pl-coral-deep);
+  --card-shadow: var(--pl-shadow);
+  --font-ui: var(--pl-font);
+}

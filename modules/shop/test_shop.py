@@ -12,6 +12,7 @@ import tempfile
 import threading
 import time
 from contextlib import closing
+from datetime import datetime, timedelta, timezone
 from http.server import ThreadingHTTPServer
 
 sys.dont_write_bytecode = True
@@ -29,7 +30,7 @@ def main():
     root = MODULE.parent.parent
     page = apply((root / 'index.html').read_text(encoding='utf-8'))
     assert apply(page) == page
-    assert '抽奖礼物 · 每次' not in page and '统一兑换价（积分）' in page
+    assert '统一兑换价（积分）' not in page and 'aria-label="兑换星数"' in page
     with tempfile.TemporaryDirectory(dir=MODULE) as tmp:
         os.environ.update(FP_DB=str(Path(tmp) / 'test.sqlite3'), FP_PUBLIC='0')
         spec = importlib.util.spec_from_file_location('shop_test_backend', root / 'server.py')
@@ -37,8 +38,9 @@ def main():
         spec.loader.exec_module(backend)
         backend.db.close()  # server.py keeps its schema-initialization connection at module scope.
         kids = [dict(name=name, img='', tasks=[], e=[]) for name in ('甲', '乙')]
+        today = datetime.now(timezone(timedelta(hours=8))).date().isoformat()
         for kid, earned in zip(kids, (12, 1)):
-            kid['e'].append(dict(d='2026-01-01', tid=1, t='合成积分', p=earned, s='ok'))
+            kid['e'].append(dict(d=today, tid=1, t='合成积分', p=earned, s='ok'))
             kid['e'].append(dict(d='2026-01-02', tid=2, t='待审', p=50, s='wait'))
         initial = dict(kids=kids, prizes=['贴纸<一张>'], cost=10)
         with closing(backend.connect()) as db, db:

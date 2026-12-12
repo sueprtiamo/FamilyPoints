@@ -1,6 +1,6 @@
 .fp-parent-row > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .fp-parent-row small { display: block; color: var(--page-muted); }
-.fp-parent-actions { display: inline-flex; gap: 6px; flex-shrink: 0; }
+.fp-parent-actions { display: inline-flex; gap: 4px; flex-shrink: 0; }
 .fp-parent-editor { display: grid; gap: 12px; }
 .fp-parent-editor label { display: grid; gap: 4px; }
 .fp-parent-editor input, .fp-parent-editor select { min-width: 0; width: 100%; box-sizing: border-box; }
@@ -8,4 +8,101 @@
 .fp-parent-editor [role="alert"]:empty { display: none; }
 .fp-parent-editor button { justify-self: start; }
 .fp-parent-add { flex-wrap: wrap; }
-#dlg .fp-parent-actions button, #dlg .fp-parent-add button, #dlg .fp-parent-editor button { min-height: 44px; }
+#dlg .fp-parent-actions button, #dlg .fp-parent-add button, #dlg .fp-parent-editor button,
+#dlg .bonus-edit-row button {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px 7px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.parent-tabs, .parent-child-tabs { display: grid; gap: 6px; }
+.parent-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 10px; }
+.parent-child-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 8px; }
+.parent-child-tabs.child-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#dlg :is(.parent-tabs, .parent-child-tabs) button {
+  min-width: 0;
+  min-height: 36px;
+  padding: 4px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+}
+.parent-content { background: #f5f6f9; border-radius: 12px; padding: 8px; }
+.parent-add { background: #fff; border: 1px solid var(--ui-line); border-radius: 9px; margin-top: 5px; }
+.parent-add summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  box-sizing: border-box;
+  padding: 5px 7px;
+  cursor: pointer;
+  list-style: none;
+}
+.parent-add summary::-webkit-details-marker { display: none; }
+.parent-add summary::before { content: '›'; color: var(--page-muted); }
+.parent-add[open] > summary::before { transform: rotate(90deg); }
+#dlg .parent-add .rv { margin: 0; border: 0; }
+.fp-parent-add input { flex: 1; min-width: 100px; }
+.parent-empty { color: var(--page-muted); margin: 8px 0; }
+.parent-stars strong { color: var(--accent-text); }
+#dlg .parent-stars { margin-bottom: 12px; }
+#dlg .parent-stars button:disabled { opacity: .52; cursor: default; }
+.avatar-editor { display: grid; gap: 12px; max-width: 340px; margin-inline: auto; }
+.avatar-preview { display: grid; justify-items: center; padding: 8px; }
+.avatar-preview .m { width: 144px; height: 144px; }
+.avatar-editor label { display: grid; gap: 4px; }
+.avatar-editor input[type=range] { width: 100%; margin: 0; accent-color: var(--red); }
+.avatar-editor > button { justify-self: start; }
+#parentDeleteDialog {
+  width: min(100% - 32px, 360px);
+  max-height: calc(100dvh - 32px);
+  box-sizing: border-box;
+  padding: 18px;
+  border: 1px solid var(--ui-line);
+  border-radius: 14px;
+  color: var(--page-fg);
+}
+#parentDeleteDialog::backdrop { background: #23304366; }
+#parentDeleteDialog h3 { margin: 0 0 8px; }
+#parentDeleteDialog p { overflow-wrap: anywhere; }
+#parentDeleteDialog form { display: flex; justify-content: flex-end; gap: 8px; }
+#parentDeleteDialog button {
+  min-height: 38px;
+  padding: 5px 10px;
+  border: 1px solid var(--ui-line);
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--accent-text);
+  font: inherit;
+  cursor: pointer;
+}
+#parentDeleteDialog #parentDeleteConfirm { background: var(--red); color: #fff; }
+.project-sort-row { display: flex; gap: 4px; align-items: start; position: relative; }
+.project-sort-row > :first-child { flex: 1; min-width: 0; }
+#dlg .project-grip {
+  min-width: 30px;
+  min-height: 36px;
+  padding: 2px;
+  font-size: 14px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.project-sort-row:has(> details) > .project-grip { margin-top: 5px; }
+.project-dragging { z-index: 1; }
+.project-dragging > :first-child { box-shadow: 0 4px 14px #23304326; }
+.project-drop-target::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -2px;
+  height: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+.project-drop-before .project-drop-target::after { inset: -2px 0 auto; }
+@media (max-width: 420px) {
+  .parent-content { padding: 6px; }
+  #dlg .bonus-edit-row { grid-template-columns: minmax(0, 1fr) 58px; }
+}

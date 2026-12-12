@@ -1,6 +1,5 @@
-<main class="wrap dashboard" inert>
-  <p id="syncStatus" role="status">正在连接家庭数据…</p>
-  <div class="planner">
+<main class="wrap dashboard">
+  <div id="planner" class="planner" inert>
     <section class="planner-calendar" aria-label="月历与积分">
       <header class="month-heading">
         <h1 id="mt"></h1>
@@ -12,17 +11,26 @@
       </header>
       <div class="month-grid" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
       <div class="month-grid" id="cards" aria-label="选择日期"></div>
-      <div id="familyNames" class="point-cards"><div id="childSummary0"></div><div id="childSummary1"></div></div>
+      <div id="familyNames" class="point-cards" role="group" aria-label="切换宝宝"><button type="button" id="childSummary0" data-child="0"></button><button type="button" id="childSummary1" data-child="1"></button></div>
     </section>
-    <section class="planner-tasks" aria-labelledby="selectedDate">
-      <h2 id="selectedDate"></h2>
+    <section class="planner-tasks" aria-label="每日任务">
       <div id="dailyTasks" class="task-columns"></div>
     </section>
   </div>
-  <nav class="actions" aria-label="功能入口">
+  <!-- feature-panel -->
+  <nav id="featureNav" class="actions" aria-label="功能入口" inert>
     <button type="button" id="bRank">本月排行</button>
     <button type="button" id="bShop">兑换商店</button>
     <button type="button" id="bBonus">额外积分</button>
     <button type="button" id="bParent">家长控制</button>
   </nav>
 </main>
+<footer class="sync-footer"><p id="syncStatus" role="status">正在连接家庭数据…</p></footer>
+<dialog id="parentDeleteDialog" aria-labelledby="parentDeleteTitle" aria-describedby="parentDeleteMessage">
+  <h3 id="parentDeleteTitle">确认删除</h3>
+  <p id="parentDeleteMessage"></p>
+  <form method="dialog">
+    <button type="submit" autofocus data-a="parent-delete-cancel">取消</button>
+    <button type="button" id="parentDeleteConfirm">确认删除</button>
+  </form>
+</dialog>

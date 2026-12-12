@@ -15,14 +15,14 @@ const state = {cost: 10, prizes: [], kids: [
     {...entry('2025-01-05', -1, 'ok', -10000), kind: 'redemption'},
     entry('2025-01-04', 3, 'wait'), entry('2025-01-04', 2, 'no')
   ]},
-  {name: '乙', tasks: [], e: [entry('2025-01-05', 2)]}
+  {name: '乙', tasks: [], e: [entry('2025-01-05', 5)]}
 ]};
 const original = JSON.stringify(state);
 const nodes = new Map();
 function element(id) {
   if (!nodes.has(id)) nodes.set(id, {innerHTML: '', style: {}, scrollLeft: 0,
     querySelector() { return null; }, querySelectorAll() { return []; },
-    addEventListener() {}, showModal() { this.open = true; }, close() { this.open = false; }});
+    addEventListener() {}, setAttribute(){}, classList: {toggle(){}, contains(){return false}}, showModal(){this.open=true}, show() { this.open = true; }, close() { this.open = false; }});
   return nodes.get(id);
 }
 class TestDate extends Date {
@@ -54,11 +54,11 @@ setImmediate(() => {
   // Ranking reads the historical entries even when their tasks no longer exist.
   const current = open('2025-01');
   assert.equal((current.match(/并列第 1 名/g) || []).length, 2);
-  assert.equal((current.match(/class="fp-rank-score">2 分/g) || []).length, 2);
+  assert.equal((current.match(/class="fp-rank-score">5 分/g) || []).length, 2);
   assert.ok(current.includes('&lt;甲&gt;') && !current.includes('<甲>'));
-  assert.ok(current.includes('上月 1–5 日获 5 分，本期少 3 分'));
-  assert.ok(current.includes('上月 1–5 日无获分记录，本期已获 2 分'));
-  assert.ok(current.includes('累计获得 100 分 · 已达到 100 分里程碑，距 200 分还差 100 分'));
+  assert.ok(current.includes('上月 1–5 日获 5 分，本期持平'));
+  assert.ok(current.includes('上月 1–5 日无获分记录，本期已获 5 分'));
+  assert.ok(current.includes('累计获得 103 分 · 已达到 100 分里程碑，距 200 分还差 97 分'));
 
   element('prev').onclick();
   const december = open('2024-12');
@@ -72,7 +72,7 @@ setImmediate(() => {
   element('next').onclick();
   element('next').onclick();
   const future = open('2025-02');
-  assert.ok(future.includes('这个月还没有审核通过的获分记录'));
+  assert.ok(future.includes('这个月还没有获分记录'));
   assert.ok(future.includes('该月尚未开始'));
   assert.equal((future.match(/并列第 1 名/g) || []).length, 2);
 

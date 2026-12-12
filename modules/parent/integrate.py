@@ -21,20 +21,35 @@ def apply(html: str) -> str:
     js = (HERE / "parent.js").read_text(encoding="utf-8")
     change("</head>", f"{MARKER}\n{css}</style>\n</head>")
     change("function childSettings(i) {", js + "\nfunction childSettings(i) {")
-    change("gate('家长设置',settings)", "gate('家长设置',fpParentOpen)")
-    change("[String(i), kid.name]", "[String(i), fpParentTab(kid)]")
-    change(".textContent=kid.name;save();render()", ".textContent=fpParentTab(kid);save();render()")
+    change("gate('家长设置',settings)", "recentlyVerified()?fpParentOpen():gate('家长设置',fpParentOpen)")
 
-    start = html.index("  const reviews = kid.e.map(")
-    end = html.index("  return '<div class=\"rv parent-profile\"", start)
-    change(html[start:end], "")
-    change("return '<div class=\"rv parent-profile\">", "return fpParentReviews(kid, i) + '<div class=\"rv parent-profile\">")
-    change("    '<h4>待审核</h4>' + (reviews || '<p>暂无待审核任务</p>') +\n", "")
-    change("'<h4>每日任务</h4>' + tasks + '<div class=\"rv\">", "'<h4>每日任务</h4>' + fpParentTasks(kid, i) + '<div class=\"rv fp-parent-add\">")
-    change(" if(a==='ok'||a==='no')k.e[j].s=a;", """ if(a==='fp-parent-edit'){fpParentEdit(k,i,j);return}
+    change(" if(a==='ok'||a==='no')k.e[j].s=a;\n else if(a==='rmimg')", """ if(a==='parent-view'){
+   parentChildView=b.dataset.view;
+   settings();
+   dlg.querySelector('[data-view="'+parentChildView+'"]')?.focus();
+   return;
+ }
+ if(a==='star-plus'||a==='star-minus'){fpAdjustStars(k,i,a==='star-plus'?1:-1,a);return}
+ if(a==='profile-child'&&k&&parentSection==='profile'){
+   parentProfileChild=i;
+   settings();
+   dlg.querySelector('[data-a="profile-child"][data-i="'+i+'"]')?.focus();
+   return;
+ }
+ if(a==='gift-save'||a==='gift-remove'){editGift(k,j,a);return}
+ if(a==='fp-parent-edit'){fpParentEdit(k,i,j);return}
  if(a==='fp-parent-back'){fpParentReturn(i,j);return}
- if(a==='ok'||a==='no'){
-   if(!k || !k.e[j] || k.e[j].s!=='wait')return;
-   k.e[j].s=a;
- }""")
+ if(a==='avatar-cancel'){settings();return}
+ if(a==='avatar-position'&&k?.img){editAvatarPosition(k,k.img,avatarPosition(k));return}
+ if(a==='dt'&&k?.tasks[j]){
+   confirmParentDelete(k.tasks[j].t,()=>k.tasks.splice(j,1));
+   return;
+ }
+ if(a==='rmimg'&&k?.img){
+   confirmParentDelete('当前头像',()=>{k.img='';delete k.avatarPosition});
+   return;
+ }
+ if(a==='rmimg')""")
+    change(" if(a==='rmimg')k.img='';\n else if(a==='dt')k.tasks.splice(j,1);\n else if(a==='at')", " if(a==='at')")
+    change(" save();render();settings()};", " save();render();refreshParentSettings(window.scrollY,'nt'+i)};")
     return html

@@ -41,12 +41,21 @@ async function runParentTest(width) {
     q('#f1').value = 'synthetic';
     click('#dok');
     await flush();
-    expect(q('[data-section="1"]').getAttribute('aria-pressed') === 'true', 'Wrong initial child');
-    expect(q('[data-section="1"]').textContent.includes('2 待审'), 'Missing pending count');
-    expect(q('[data-a="ok"]').dataset.j === '2', 'Sorted queue lost its original index');
+    expect(!q('[data-section="reviews"]'), 'Review tab should be removed');
+    click('[data-section="1"]');
+    expect(!q('[data-nm]') && !q('.bonus-edit-row'), 'Daily settings include other sections');
+    click('[data-section="profile"]');
+    click('[data-a="profile-child"][data-i="1"]');
     expect(q('.frame-flower') && !q('#npz'), 'Child profile lost its frame or mixed with gifts');
+    click('[data-section="1"]');
+    click('[data-view="daily"]');
     const form = q('#dlg form');
     expect(form.scrollWidth <= form.clientWidth + 1, 'Parent controls overflow horizontally');
+    const name = q('.project-name');
+    const nameHeight = name.offsetHeight;
+    name.textContent = '这是用来检查紧凑布局的很长很长的每日任务名称';
+    expect(name.offsetHeight === nameHeight && name.scrollWidth >= name.clientWidth,
+      'Long project names should stay on one line');
     const before = cloneEntries();
     click(editor);
     expect(q('#fp-parent-points').value === '7', 'Legacy score changed on open');
@@ -63,29 +72,33 @@ async function runParentTest(width) {
     await flush();
     expect(kid().tasks[0].id === 5 && kid().tasks[0].t === '阅读<绘本>' && kid().tasks[0].p === 3,
       'Edit failed to preserve task identity or persist values');
-    expect(cloneEntries() === before && q('#db').textContent.includes('旧名 +7'), 'Edit rewrote a snapshot');
+    expect(q('#dlg').open && q(editor), 'Save did not stay in daily settings');
+    expect(cloneEntries() === before, 'Edit rewrote a snapshot');
+    click('.parent-add summary');
     q('#nt1').value = '自己穿衣';
     q('#np1').value = '2';
     click('[data-a="at"]');
     await flush();
     expect(kid().tasks[1].p === 2 && kid().tasks[1].t === '自己穿衣', 'Add failed');
     click('[data-a="dt"][data-j="0"]');
+    expect(q('#parentDeleteDialog').matches(':modal') && q('#dlg').open,
+      'Delete confirmation is not over the current settings');
+    expect(kid().tasks.length === 2, 'Deletion took effect before confirmation');
+    click('[data-a="parent-delete-cancel"]');
+    expect(kid().tasks.length === 2, 'Cancel removed a task');
+    click('[data-a="dt"][data-j="0"]');
+    click('#parentDeleteConfirm');
     await flush();
     expect(kid().tasks.length === 1 && cloneEntries() === before, 'Delete damaged ledger');
-    click('[data-a="no"][data-j="2"]');
-    await flush();
-    click('[data-a="ok"][data-j="0"]');
-    await flush();
-    expect(kid().e.map(e => e.s).join(',') === 'ok,ok,no', 'Wrong entry reviewed');
-    expect(kid().e[0].t === '旧名' && kid().e[0].p === 7 && kid().e[1].p === 2, 'Review changed original award');
-    expect(q('#childSummary1').textContent.includes('9') && q('#db').textContent.includes('暂无待审核任务'),
-      'Balance or empty queue failed to refresh');
+    expect(q('#dlg').open && !q('#parentDeleteDialog').open, 'Delete did not return to settings');
+    click('[data-section="profile"]');
     click('[data-a="avatar-frame"][data-frame="sun"]');
     await flush();
     expect(kid().avatarFrame === 'sun', 'Avatar frame setting failed');
-    click('[data-section="0"]');
+    click('[data-a="profile-child"][data-i="0"]');
     expect(!q(editor) && q('[data-nm="0"]'), 'Child data leaked across tabs');
-    click('[data-section="gifts"]');
+    click('[data-section="0"]');
+    click('[data-view="gifts"]');
     expect(q('#npz') && !q(editor), 'Gift settings tab failed');
     report.textContent = 'PASS';
   } catch (error) {

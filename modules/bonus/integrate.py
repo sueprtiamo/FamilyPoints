@@ -25,7 +25,8 @@ def apply(html: str) -> str:
     html = _replace_once(html, original, script.replace("\n", newline))
     html = _replace_once(
         html, "else if(a==='bonus-activity'){chooseBonusChild(Number(b.dataset.bonus));return}",
-        "else if(a==='bonus-kid'){showBonusDay(i);return}",
+        "else if(a==='bonus-child'){selectBonusChild(i);return}\n"
+        " else if(a==='bonus-edit'){editBonus(k,i,j,b.dataset.mode,b.dataset.penalty==='true');return}",
     )
     html = _replace_once(
         html, "else if(a==='submit-bonus'){submitBonus(Number(b.dataset.bonus),k);return}",

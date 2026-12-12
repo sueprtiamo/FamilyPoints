@@ -26,26 +26,32 @@
     const balance = kid && bal(kid);
     const buttons = S.kids.map((child, i) => shopButton('child', i, esc(child.name),
       ' aria-pressed="' + (i === selected) + '"')).join('');
-    const gifts = S.prizes.map((name, i) => '<li class="rv"><span>' + esc(name) +
-      '</span>' + shopButton('gift', i, '兑换', !kid || balance < S.cost ? ' disabled' : '') + '</li>');
+    const gifts = kid ? giftsFor(kid).map(({name, price}, i) => {
+      const shortfall = balance < price ? '<small>还差 ' + points(price - balance) + ' 分</small>' : '';
+      return '<li class="rv"><div><div class="project-title"><strong class="project-name" title="' +
+        esc(name) + '">' + esc(name) + '</strong> <span class="task-points">' +
+        esc(price) + ' 星</span></div>' + shortfall + '</div>' +
+        shopButton('gift', i, '兑换', shortfall ? ' disabled' : '') + '</li>';
+    }) : [];
     let body = '<h4>选择宝宝</h4><div class="parent-buttons" role="group" aria-label="选择兑换的宝宝">' +
       buttons + '</div>';
-    if (kid) body += '<p>' + esc(kid.name) + '的余额 <b>' + points(balance) + ' 分</b>' +
-      (S.prizes.length && balance < S.cost ? '，还差 ' + points(S.cost - balance) + ' 分可兑换' : '') + '。</p>';
-    body += '<h4>礼物 · 每件 ' + esc(S.cost) + ' 分</h4>' +
-      (gifts.length ? '<ul class="shop-gifts">' + gifts.join('') + '</ul>' : '<p>家长还没添加礼物。</p>');
-    if (kid) body += history(kid);
+    if (kid) {
+      body += '<p>' + esc(kid.name) + '的余额 <b>' + points(balance) + ' 星</b></p><h4>礼物</h4>' +
+        (gifts.length ? '<ul class="shop-gifts">' + gifts.join('') + '</ul>' : '<p>家长还没添加礼物。</p>') +
+        history(kid);
+    }
     modal('🛒 兑换商店', (note ? '<p role="status">' + esc(note) + '</p>' : '') + body, false);
   }
 
   function chooseGift(index) {
     const kid = S.kids[selected];
-    const gift = S.prizes[index];
-    if (!kid || gift === undefined || pending || reloadMessage || blocked || !ready) return;
-    const price = S.cost;
+    if (!kid || pending || reloadMessage || blocked || !ready) return;
+    const offer = giftsFor(kid)[index];
+    if (!offer) return;
+    const {name: gift, price} = offer;
     const balance = bal(kid);
     if (balance < price) return showShop();
-    const order = { child: selected, index, kid, gift, price, balance, version };
+    const order = { child: selected, index, kid, gift, price, balance, version, week: starWeek() };
     modal('确认兑换', '<p>' + esc(kid.name) + '要领取「' + esc(gift) + '」吗？</p><p>将扣除 <b>' +
       price + ' 分</b>，余额从 ' + points(balance) + ' 分变为 <b>' + points(balance - price) +
       ' 分</b>。</p>' + shopButton('back', '', '返回商店'), '确认扣除 ' + price + ' 分并兑换', () => {
@@ -60,8 +66,10 @@
   async function redeem(order) {
     if (pending || blocked || !ready || reloadMessage) return;
     if (saving || queued) return showShop('正在保存之前的修改，请稍后再选择礼物。');
-    if (S.kids[order.child] !== order.kid || S.prizes[order.index] !== order.gift ||
-        version !== order.version || S.cost !== order.price || bal(order.kid) !== order.balance) {
+    const offer = giftsFor(order.kid)[order.index];
+    if (S.kids[order.child] !== order.kid || offer?.name !== order.gift ||
+        version !== order.version || offer.price !== order.price || bal(order.kid) !== order.balance ||
+        order.week !== starWeek()) {
       return showShop('余额或礼物已更新，请重新确认。');
     }
     // The ledger entry doubles as the receipt. A single versioned write commits both.
@@ -70,8 +78,12 @@
       redeemedAt: now.toISOString(), d: ds(now), tid: -10000, t: '兑换：' + order.gift, p: -order.price, s: 'ok' };
     const draft = JSON.parse(JSON.stringify(S));
     draft.kids[order.child].e.push(entry);
+    if (typeof recordLog === 'function') {
+      recordLog('兑换', '兑换「' + order.gift + '」', order.kid.name, -order.price, draft);
+    }
     pending = saving = true;
     $('dcancel').disabled = true;
+    $('featureNav').inert = true;
     modal('正在兑换', '<p role="status">正在保存领取记录…</p>', false);
     try {
       const response = await fetch('/api/state', { method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -83,23 +95,25 @@
       if (result.version !== order.version + 1) throw new Error('请刷新核对本次领取记录。');
       version = result.version;
       order.kid.e.push(entry);
+      if (typeof recordLog === 'function') {
+        recordLog('兑换', '兑换「' + order.gift + '」', order.kid.name, -order.price);
+      }
       cache();
     } catch {
       reloadMessage ||= '未收到保存结果。请刷新核对领取记录，以免重复扣分。';
     } finally {
       pending = saving = false;
       $('dcancel').disabled = false;
+      $('featureNav').inert = false;
       if (queued && !blocked) flush();
     }
     if (reloadMessage) return showShop();
     render();
-    modal('兑换成功', '<p>' + esc(order.kid.name) + '已领取「' + esc(order.gift) +
-      '」，扣除 ' + order.price + ' 分，余额 ' + points(bal(order.kid)) + ' 分。</p>' +
-      shopButton('back', '', '查看领取记录'), false);
+    closeFeaturePanel();
+    status('兑换成功，已领取「' + order.gift + '」');
   }
 
   $('bShop').onclick = () => { selected = -1; showShop(); };
-  dlg.addEventListener('cancel', event => { if (pending) event.preventDefault(); });
   $('db').addEventListener('click', event => {
     const button = event.target.closest('button[data-shop-child],button[data-shop-gift],button[data-shop-back],button[data-shop-reload]');
     if (!button || button.disabled || pending) return;

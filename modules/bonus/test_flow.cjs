@@ -30,7 +30,7 @@ function element(id) {
     textContent: '', innerHTML: '', style: {}, scrollLeft: 0,
     querySelector: sel => sel === 'form' ? element('form') : null,
     querySelectorAll: () => [], focus() {}, addEventListener() {},
-    showModal() { this.open = true; }, close() { this.open = false; },
+    setAttribute(){}, classList: {toggle(){}, contains(){return false}}, showModal(){this.open=true}, show() { this.open = true; }, close() { this.open = false; },
   });
   return nodes.get(id);
 }
@@ -64,36 +64,27 @@ function findButton(action, fields = {}, markup = body()) {
 function click(dataset) {
   element('db').onclick({target: {closest: () => ({dataset})}});
 }
-function pick(i) {
+function openBonus(index = 0) {
   element('bBonus').onclick();
-  click(findButton('bonus-kid', {i}));
+  if (index) click(findButton('bonus-child', {i: index}));
 }
 function card(name) {
-  const row = [...body().matchAll(/<li class="fp-bonus-card">([\s\S]*?)<\/li>/g)]
+  const list = body().split('class="fp-bonus-list"')[1];
+  const row = [...list.matchAll(/<li class="fp-bonus-card">([\s\S]*?)<\/li>/g)]
     .map(m => m[1]).find(content => content.includes('<strong>' + name + '</strong>'));
   assert.ok(row, 'Missing card ' + name);
   return row;
-}
-async function review(action, kidIndex, id) {
-  element('bParent').onclick();
-  element('f1').value = 'synthetic';
-  element('dok').onclick({preventDefault() {}});
-  await settle();
-  const j = state.kids[kidIndex].e.findIndex(x => x.d === today && x.tid === id);
-  click(findButton(action, {i: kidIndex, j}));
-  await settle();
 }
 async function main() {
   await settle();
   element('bBonus').onclick();
   assert.match(body(), /小&lt;米&gt;.*小雨/);
   assert.doesNotMatch(body(), /type="password"/);
-  click(findButton('bonus-kid', {i: 0}));
-  names.forEach(card);
-  assert.match(card('做家务'), /未提交/);
-  assert.match(card('做计算'), /重新提交/);
-  assert.match(card('做英语'), /待家长审核/);
-  assert.match(card('做运动'), /已加 1 分/);
+  names.forEach(name => card(name));
+  assert.match(card('做家务'), /提交/);
+  assert.match(card('做计算'), /重试/);
+  assert.match(card('做英语'), /已到账/);
+  assert.match(card('做运动'), /已到账/);
   assert.equal(buttons(card('做英语')).length + buttons(card('做运动')).length, 0);
   assert.equal(writes.length, 0);
 
@@ -102,49 +93,41 @@ async function main() {
   click(tap);
   await settle();
   assert.equal(state.kids[0].e.length, 6);
-  assert.deepEqual(writes.at(-1).kids[0].e.at(-1), entry(today, -1, '额外积分：做家务', 1, 'wait'));
-  assert.match(body(), /记下啦/);
-  assert.match(card('做家务'), /待家长审核/);
-  assert.match(element('childSummary0').innerHTML, /⭐ 1/);
+  assert.deepEqual(writes.at(-1).kids[0].e.at(-1), {...entry(today, -1, '额外积分：做家务', 1, 'ok'), creditedOn: today});
+  assert.equal(element('dlg').open, false);
+  openBonus();
+  assert.match(card('做家务'), /已到账/);
+  assert.match(element('childSummary0').innerHTML, /⭐ 3/);
 
-  await review('no', 0, -1);
-  pick(0);
-  assert.match(card('做家务'), /未通过/);
-  click(findButton('submit-bonus', {bonus: -1}));
-  await settle();
-  assert.equal(state.kids[0].e.length, 6);
-  await review('ok', 0, -1);
-  pick(0);
-  assert.match(card('做家务'), /已加 1 分/);
-  assert.match(element('childSummary0').innerHTML, /⭐ 2/);
   click(tap);
   assert.equal(state.kids[0].e.length, 6);
   assert.equal(state.kids[0].e.at(-1).s, 'ok');
 
-  click(findButton('bonus-menu'));
-  click(findButton('bonus-kid', {i: 1}));
+  openBonus(1);
+  assert.equal(buttons(body()).filter(button => button.a === 'submit-bonus' && button.i === '0').length, 0);
   for (const [i, name] of names.entries()) {
-    assert.match(card(name), /未提交/);
+    assert.match(card(name), /提交/);
     const button = findButton('submit-bonus', {bonus: -1-i}, card(name));
     click(button);
     click(button);
     await settle();
-    assert.match(card(name), /待家长审核/);
-    assert.deepEqual(writes.at(-1).kids[1].e[i], entry(today, -1-i, '额外积分：' + name, 1, 'wait'));
+    openBonus(1);
+    assert.match(card(name), /已到账/);
+    assert.deepEqual(writes.at(-1).kids[1].e[i], {...entry(today, -1-i, '额外积分：' + name, 1, 'ok'), creditedOn: today});
   }
   assert.equal(state.kids[1].e.length, 6);
   assert.equal(state.kids[0].e.length, 6);
-  assert.match(element('childSummary1').innerHTML, /⭐ 0/);
+  assert.match(element('childSummary1').innerHTML, /⭐ 6/);
 
-  pick(0);
-  const oldDayButton = findButton('submit-bonus', {bonus: -2});
+  openBonus();
+  const oldDayButton = findButton('submit-bonus', {bonus: -2, i: 0});
   now = new Date(2026, 11, 4, 0, 1);
   click(oldDayButton);
   assert.equal(state.kids[0].e.length, 6);
-  click(findButton('submit-bonus', {bonus: -2, day: '2026-12-04'}));
+  click(findButton('submit-bonus', {bonus: -2, i: 0, day: '2026-12-04'}));
   await settle();
   assert.equal(state.kids[0].e.at(-1).d, '2026-12-04');
   assert.deepEqual(state.kids[0].e[4], entry(today, 0, '抽奖：贴纸', -1, 'ok'));
-  console.log('PASS: six activities, legacy entries, isolated children, daily limits, review and awarded balance');
+  console.log('PASS: six activities, legacy entries, isolated children, daily limits and direct awards');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
